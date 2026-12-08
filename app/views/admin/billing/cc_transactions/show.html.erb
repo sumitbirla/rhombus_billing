@@ -1,6 +1,6 @@
 <h2>Transaction ID: <%= @cc_transaction.id %></h2>
 
-<table class="table table-condensed table-bordered summary">
+<table class="table table-sm table-bordered summary">
   <%= obj_property(@cc_transaction, :payment_method) { |x| link_to x.to_s, admin_billing_payment_method_path(x) } %>
   <%= obj_property @cc_transaction, :created_at %>
   <%= obj_property @cc_transaction, :amount %>

@@ -2,11 +2,11 @@
   <input type="hidden" name="uid" value="<%= params[:uid] %>">
   <input type="text" name="start_date" class="date-field" value="<%= params[:start_date] %>"> to
   <input type="textbox" name="end_date" class="date-field" value="<%= params[:end_date] %>">
-  <input type="submit" class="btn btn-sm btn-default">
+  <input type="submit" class="btn btn-sm btn-outline-secondary">
 </form>
 
-<div class="pull-right hidden-xs">
-  <select id="selAction" class="form-control" style="display: inline; width: 75%">
+<div class="float-end d-none d-md-flex gap-2">
+  <select id="selAction" class="form-select form-select-sm w-auto">
     <option> - - Select Action - -</option>
     <option method="get" value="<%= new_admin_billing_invoice_path %>">New invoice</option>
     <option method="post" print-dialog="true" print-format="pdf" value="<%= admin_billing_invoices_print_batch_path %>">Print
@@ -19,5 +19,5 @@
       <option method="post" value="<%= admin_billing_invoices_update_status_batch_path(paid: "false") %>">Unpaid</option>
     </optgroup>
   </select>
-  <input type="button" class="btn btn-default btn-small" id="btnAction" value="Go"/>
+  <input type="button" class="btn btn-outline-secondary btn-sm" id="btnAction" value="Go"/>
 </div>

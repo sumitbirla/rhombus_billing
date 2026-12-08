@@ -1,5 +1,5 @@
-<div class="pull-right">
-  <%= link_to new_admin_billing_credit_memo_path, class: 'btn btn-default btn-sm' do %>
+<div class="float-end">
+  <%= link_to new_admin_billing_credit_memo_path, class: 'btn btn-outline-secondary btn-sm' do %>
     <i class="fa fa-plus"></i> New credit memo
   <% end %>
 </div>
@@ -10,16 +10,16 @@
 
 
 <%= will_paginate @credit_memos %>
-<table class="table table-striped table-condensed">
+<table class="table table-striped table-sm">
   <tr>
     <th>ID</th>
     <th>Issued</th>
     <th>User</th>
     <th>Description</th>
-    <th class="text-right">Amount</th>
-    <th class="text-right">Used</th>
+    <th class="text-end">Amount</th>
+    <th class="text-end">Used</th>
     <th>Status</th>
-    <th class="text-right"></th>
+    <th class="text-end"></th>
   </tr>
   <%= render @credit_memos %>
 </table>

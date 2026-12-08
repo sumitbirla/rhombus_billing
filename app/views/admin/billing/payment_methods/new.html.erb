@@ -10,11 +10,11 @@
       <%= f.association :user %>
       <%= f.input :number, placeholder: '####-####-####-####', label: 'Number' %>
       <%= f.input :cardholder_name, label: "Cardholder" %>
-      <div class="form-group string optional payment_method_billing_street1">
-        <label class="string optional control-label col-sm-3" for="payment_method_billing_street1">Expiration</label>
-        <div class="col-sm-9">
-          <%= f.select :expiration_month, (1..12) %>
-          <%= f.select :expiration_year, (2015..2025) %>
+      <div class="row mb-3">
+        <label class="col-sm-3 col-form-label text-sm-end" for="payment_method_expiration_month">Expiration</label>
+        <div class="col-sm-9 d-flex gap-2">
+          <%= f.select :expiration_month, (1..12), {}, class: "form-select w-auto" %>
+          <%= f.select :expiration_year, (Date.today.year..(Date.today.year + 20)), {}, class: "form-select w-auto" %>
         </div>
       </div>
       <%= f.input :default %>
@@ -30,7 +30,7 @@
     </div>
   </div>
 
-  <div class="col-md-12">
+  <div>
     <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
   </div>
 <% end %>

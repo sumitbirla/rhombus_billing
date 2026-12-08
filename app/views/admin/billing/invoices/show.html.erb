@@ -16,17 +16,17 @@
   end
 %>
 
-<div class="pull-right">
-  <%= link_to edit_admin_billing_invoice_path(@invoice), class: 'btn btn-default btn-sm' do %>
+<div class="float-end">
+  <%= link_to edit_admin_billing_invoice_path(@invoice), class: 'btn btn-outline-secondary btn-sm' do %>
     <i class="fa fa-edit"></i> Edit
   <% end %>
-  <%= link_to admin_billing_invoices_print_batch_path, class: 'print-link btn btn-default btn-sm', "print-format" => "pdf" do %>
+  <%= link_to admin_billing_invoices_print_batch_path, class: 'print-link btn btn-outline-secondary btn-sm', "print-format" => "pdf" do %>
     <i class="fa fa-print"></i> Print
   <% end %>
 </div>
 
 <h2>
-  <span class='light pull-right'><%= @invoice.from_affiliate %> &nbsp; </span>
+  <span class='light float-end'><%= @invoice.from_affiliate %> &nbsp; </span>
   Invoice #<%= @invoice.id %></h2>
 
 <hr>
@@ -34,9 +34,9 @@
 <div class="row">
 
   <div class="col-md-4">
-    <div class="panel panel-default">
-      <div class="panel-heading">From:</div>
-      <div class="panel-body">
+    <div class="card mb-3">
+      <div class="card-header">From:</div>
+      <div class="card-body">
         <%= link_to @invoice.from_affiliate, admin_system_affiliate_path(@invoice.from_affiliate) %><br/>
         <%= @invoice.from_affiliate.address_as_text(delimiter: "<br>") unless @invoice.from_affiliate.nil? %>
       </div>
@@ -44,9 +44,9 @@
   </div>
 
   <div class="col-md-4">
-    <div class="panel panel-default">
-      <div class="panel-heading">Invoicee:</div>
-      <div class="panel-body">
+    <div class="card mb-3">
+      <div class="card-header">Invoicee:</div>
+      <div class="card-body">
         <%= link_to_user_or_affiliate @invoice %><br/>
         <%= @invoice.affiliate.address_as_text(delimiter: "<br>") unless @invoice.affiliate.nil? %>
       </div>
@@ -54,9 +54,9 @@
   </div>
 
   <div class="col-md-4">
-    <div class="panel panel-success">
-      <div class="panel-heading">Payment:</div>
-      <div class="panel-body">
+    <div class="card mb-3 border-success-subtle card-success">
+      <div class="card-header">Payment:</div>
+      <div class="card-body">
         <table class="summary">
           <% if invoiced_items.length > 1 %>
             <tr>
@@ -88,9 +88,9 @@
             <td>Status</td>
             <td>
               <% if @invoice.paid %>
-                <span class="label label-success">paid</span>
+                <span class="badge text-bg-success">paid</span>
               <% else %>
-                <span class="label label-warning">unpaid</span>
+                <span class="badge text-bg-warning">unpaid</span>
               <% end %>
             </td>
           </tr>
@@ -101,9 +101,9 @@
 
   <% unless @invoice.note.blank? %>
     <div class="col-md-4">
-      <div class="panel panel-success">
-        <div class="panel-heading">Notes:</div>
-        <div class="panel-body">
+      <div class="card mb-3 border-success-subtle card-success">
+        <div class="card-header">Notes:</div>
+        <div class="card-body">
           <%= @invoice.note %>
         </div>
       </div>
@@ -116,7 +116,7 @@
 <% if @invoice.payments.length == 0 %>
   <div class="alert alert-danger">No payments received.</div>
 <% else %>
-  <table class="table table-striped table-condensed table-bordered">
+  <table class="table table-striped table-sm table-bordered">
     <tr>
       <th>ID</th>
       <th>Date</th>
@@ -126,12 +126,12 @@
       </td>
       <th>Method</th>
       <th>Memo</th>
-      <th class="text-right">Amount</th>
+      <th class="text-end">Amount</th>
     </tr>
     <%= render partial: "admin/billing/payments/payment", collection: @invoice.payments %>
     <tr>
-      <td class="text-right" colspan="7"><b>Total:</b></td>
-      <td class="text-right">
+      <td class="text-end" colspan="7"><b>Total:</b></td>
+      <td class="text-end">
         <b><%= number_to_currency(@invoice.payments.sum(&:amount), negative_format: "(%u%n)") %></b></td>
     </tr>
   </table>
@@ -139,7 +139,7 @@
 
 <% h = {} %>
 <h3>Invoice Items</h3>
-<table class="table table-striped table-condensed table-bordered">
+<table class="table table-striped table-sm table-bordered">
   <tr style="background-color: #eee;">
     <th>Date</th>
     <th>Transaction ID</th>
@@ -202,13 +202,13 @@
         <td> -</td>
       <% end %>
       <td><%= pmt.memo.presence %></td>
-      <td class="text-right"><%= number_to_currency(pmt.amount * -1.0) %></td>
+      <td class="text-end"><%= number_to_currency(pmt.amount * -1.0) %></td>
       </td>
   <% end %>
   <tfoot>
   <tr>
-    <td class="text-right" colspan="7"><b>Total:</b></td>
-    <td class="text-right"><b><%= number_to_currency(invoiced_items.sum(&:amount) * -1.0) %></b></td>
+    <td class="text-end" colspan="7"><b>Total:</b></td>
+    <td class="text-end"><b><%= number_to_currency(invoiced_items.sum(&:amount) * -1.0) %></b></td>
   </tr>
   </tfoot>
 </table>
@@ -219,7 +219,7 @@
     total = 0.0
 %>
   <h3>Item Sale Summary</h3>
-  <table class="table table-striped table-condensed table-bordered">
+  <table class="table table-striped table-sm table-bordered">
     <tr style="background-color: #eee;">
       <th>Item</th>
       <th>Description</th>
@@ -246,14 +246,14 @@
   </table>
 <% end %>
 
-<div class="row hidden-print">
+<div class="row d-print-none">
 
   <div class="col-md-8 col-sm-12">
-    <div class="panel panel-warning">
-      <div class="panel-heading"><i class="fa fa-clock-o"></i> History:</div>
-      <div class="panel-body">
+    <div class="card mb-3 border-warning-subtle card-warning">
+      <div class="card-header"><i class="fa fa-clock-o"></i> History:</div>
+      <div class="card-body">
 
-        <table class="table table-condensed table-striped">
+        <table class="table table-sm table-striped">
           <tr>
             <th>Timestamp</th>
             <th>IP Address</th>
@@ -283,9 +283,9 @@
   </div>
 
   <div class="col-md-4 col-sm-12">
-    <div class="panel panel-warning">
-      <div class="panel-heading">Email invoice:</div>
-      <div class="panel-body">
+    <div class="card mb-3 border-warning-subtle card-warning">
+      <div class="card-header">Email invoice:</div>
+      <div class="card-body">
         <form action='<%= admin_billing_invoices_email_batch_path %>' method="POST">
           <input name="authenticity_token" value="<%= form_authenticity_token %>" type="hidden">
           <input type="hidden" name="invoice_id[]" value="<%= @invoice.id %>"/>

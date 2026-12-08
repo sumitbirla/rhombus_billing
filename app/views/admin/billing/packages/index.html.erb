@@ -1,9 +1,9 @@
-<%= link_to new_admin_billing_package_path, class: 'btn btn-sm btn-default pull-right' do %>
+<%= link_to new_admin_billing_package_path, class: 'btn btn-sm btn-outline-secondary float-end' do %>
   <i class="fa fa-plus"></i> New package
 <% end %>
 <h2><i class="fa fa-cubes"></i> <%= current_domain %> Packages</h2>
 
-<table class="table table-striped table-condensed">
+<table class="table table-striped table-sm">
   <tr>
     <th>ID
     </td>
@@ -33,9 +33,9 @@
       </td>
       <td>
         <% if pkg.active %>
-          <span class="label label-success">active</span>
+          <span class="badge text-bg-success">active</span>
         <% else %>
-          <span class="label label-danger">inactive</span>
+          <span class="badge text-bg-danger">inactive</span>
         <% end %>
       </td>
       <td>

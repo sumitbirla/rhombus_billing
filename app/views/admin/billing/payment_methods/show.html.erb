@@ -1,10 +1,10 @@
 <h2>
-  <%= link_to "edit", edit_admin_billing_payment_method_path(@payment_method), class: "btn btn-sm btn-default pull-right" %>
-  <i class="icon-credit-card"></i> &nbsp;<%= @payment_method.card_display %></h2>
+  <%= link_to "edit", edit_admin_billing_payment_method_path(@payment_method), class: "btn btn-sm btn-outline-secondary float-end" %>
+  <i class="fa fa-credit-card"></i> &nbsp;<%= @payment_method.card_display %></h2>
 <hr/>
 
 
-<div class="well row" style="margin-left: 0;">
+<div class="row mx-0 mb-3 py-3 bg-body-tertiary border rounded payment-method-summary">
 
   <div class="col-md-5">
     <div>
@@ -50,7 +50,7 @@
 
 
 <h4>Payments</h4>
-<table class="table table-striped table-condensed">
+<table class="table table-striped table-sm">
   <tr>
     <th>ID</th>
     <th>Date</th>
@@ -91,7 +91,7 @@
 
 <%= content_for :head do %>
   <style>
-      .well label {
+      .payment-method-summary label {
           float: left;
           width: 120px;
           text-align: right;
@@ -99,7 +99,7 @@
           padding-right: 12px;
       }
 
-      .well div div {
+      .payment-method-summary div div {
           clear: left;
       }
   </style>

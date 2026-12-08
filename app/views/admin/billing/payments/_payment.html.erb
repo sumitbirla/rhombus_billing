@@ -18,5 +18,5 @@
   <td><%= pmt.transaction_id %></td>
   <td><%= pmt.payment_method.card_brand + " " + pmt.payment_method.card_display unless pmt.payment_method.nil? %></td>
   <td><%= pmt.memo %></td>
-  <td class="text-right"><%= number_to_currency(pmt.amount, negative_format: "(%u%n)") %></td>
+  <td class="text-end"><%= number_to_currency(pmt.amount, negative_format: "(%u%n)") %></td>
 </tr>

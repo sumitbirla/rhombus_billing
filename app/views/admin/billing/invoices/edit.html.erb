@@ -13,16 +13,12 @@
 
 <%= simple_form_for [:admin, :billing, @invoice] do |f| %>
 
-  <input type="hidden" name="add_more_items" value=""/>
   <div class="row">
 
     <div class="col-md-6">
-      <div class="panel panel-success">
-        <div class="panel-heading">
-          <%= link_to "update amount", "#", class: 'update-invoice pull-right' %>
-          Invoice:
-        </div>
-        <div class="panel-body">
+      <div class="card mb-3 border-success-subtle card-success">
+        <div class="card-header">Invoice:</div>
+        <div class="card-body">
           <%= f.association :from_affiliate, label: 'Issued by' %>
           <%= f.association :affiliate, label: 'Issued to' %>
           <%= f.input :amount %>
@@ -33,17 +29,16 @@
     </div>
 
     <div class="col-md-6">
-      <div class="panel panel-primary">
-        <div class="panel-heading">Notes:</div>
-        <div class="panel-body">
+      <div class="card mb-3 border-primary-subtle card-primary">
+        <div class="card-header">Notes:</div>
+        <div class="card-body">
           <%= f.input :note, input_html: {class: '', rows: 2} %>
           <%= f.input :paid %>
         </div>
       </div>
 
-      <div class="pull-right">
-        <%= link_to '$ update total amount', '#', class: 'update-amount btn btn-default btn-sm' %>
-        <%= link_to '+ add more items', '#', class: 'add-more-items btn btn-default btn-sm' %>
+      <div class="float-end">
+        <button type="submit" name="add_more_items" value="<%= @invoice.payments.length %>" class="btn btn-outline-secondary btn-sm">+ add more items</button>
       </div>
     </div>
 
@@ -51,7 +46,7 @@
 
 
   <h3>Add Payments</h3>
-  <table class="table table-striped table-condensed table-bordered">
+  <table class="table table-striped table-sm table-bordered">
     <tr>
       <th>Memo</th>
       <th>Transaction ID</th>
@@ -63,11 +58,11 @@
         item = @invoice.payments[itemf.index]
       %>
       <tr>
-        <td><%= itemf.input_field :memo, style: "width: 100%" %></td>
-        <td width="150"><%= itemf.input_field :transaction_id %></td>
-        <td width="150"><%= itemf.input_field :amount %></td>
+        <td><%= itemf.input_field :memo, class: "form-control form-control-sm" %></td>
+        <td width="150"><%= itemf.input_field :transaction_id, class: "form-control form-control-sm" %></td>
+        <td width="150"><%= itemf.input_field :amount, class: "form-control form-control-sm" %></td>
         <td width="30">
-          <i class="fa fa-times light"></i>
+          <button type="button" class="btn btn-link btn-sm p-0 text-secondary" data-remove-row title="Remove"><i class="fa fa-times"></i></button>
           <%= itemf.hidden_field :_destroy, class: 'destroy' %>
           <%= itemf.hidden_field :payable_id %>
           <%= itemf.hidden_field :payable_type %>
@@ -79,7 +74,7 @@
 
   <% if defined?(@pending_payments) && @pending_payments.length > 0 %>
     <h3>Invoice Items</h3>
-    <table class="table table-striped table-condensed table-bordered">
+    <table class="table table-striped table-sm table-bordered">
       <tr>
         <th>ID</th>
         <th>Date</th>
@@ -89,12 +84,12 @@
         </td>
         <th>Method</th>
         <th>Memo</th>
-        <th class="text-right">Amount</th>
+        <th class="text-end">Amount</th>
       </tr>
       <%= render partial: "admin/billing/payments/payment", collection: @pending_payments %>
       <tr>
-        <td class="text-right" colspan="7"><b>Total:</b></td>
-        <td class="text-right">
+        <td class="text-end" colspan="7"><b>Total:</b></td>
+        <td class="text-end">
           <b><%= number_to_currency(@pending_payments.sum(&:amount), negative_format: "(%u%n)") %></b></td>
       </tr>
     </table>
@@ -110,57 +105,6 @@
 
 <% content_for :title do %>
   Invoice #<%= @invoice.id %>
-<% end %>
-
-
-<% content_for :head do %>
-  <style>
-      .form-inline .form-group {
-          margin: 10px 0;
-      }
-
-      .fa-times {
-          cursor: pointer;
-      }
-
-      .bold {
-          font-weight: bold;
-      }
-  </style>
-
-  <script>
-      $(document).ready(function () {
-
-          $(".update-amount").click(function (e) {
-
-              e.preventDefault();
-              var total = 0.0;
-
-              $(".quantity").each(function () {
-                  var unit_price = parseFloat($(this).parent().parent().find(".unit-price").val());
-                  var quantity = parseFloat($(this).val());
-
-                  if (!isNaN(unit_price) && !isNaN(quantity))
-                      total += unit_price * quantity;
-              });
-
-              $("#invoice_amount").val(total.toFixed(2));
-          });
-
-
-          $(".fa-times").click(function () {
-              $(this).parent().parent().hide("slow");
-              $(this).siblings(".destroy").val("true");
-              return false;
-          });
-
-          $(".add-more-items").click(function () {
-              $("input[name='add_more_items']").val(<%= @invoice.payments.length %>);
-              $("form.form-horizontal").submit();
-          });
-
-      });
-  </script>
 <% end %>
 
 

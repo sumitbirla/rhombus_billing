@@ -12,7 +12,7 @@
   <td><%= billing_arrangement.percent_of_msrp ? "#{billing_arrangement.percent_of_msrp.to_i}%" : "n.a" %></td>
   <td class="text-center"><%= tick billing_arrangement.invoice_seller %></td>
   <td><%= sysdate billing_arrangement.created_at %></td>
-  <td class="text-right">
+  <td class="text-end">
     <%= link_to "edit", edit_admin_billing_billing_arrangement_path(billing_arrangement) %> &nbsp;
     <%= link_to "delete",
                 {action: "destroy", id: billing_arrangement.id},

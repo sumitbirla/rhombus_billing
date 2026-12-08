@@ -17,16 +17,18 @@
   <hr/>
   <%= f.input :cc, label: "Charge Card" %>
   <%= f.input :payment_method_id, collection: PaymentMethod.where(user_id: @payment.user_id), prompt: "- manual entry -" %>
-  <span class="manual-entry">
+  <div class="manual-entry" data-show-when="#payment_payment_method_id" data-show-value="">
     <%= f.input :cc_cardholder_name, label: "Card holder" %>
     <%= f.input :cc_number, label: "Number" %>
-    <div class="form-group">
-      <label class="string optional control-label" for="cc_expiration_month">Expiration</label>
-      <%= f.number_field :cc_expiration_month, in: 1..12, placeholder: 'MM' %>
-      <%= f.number_field :cc_expiration_year, in: 2015..2015, placeholder: 'YYYY' %>
+    <div class="row mb-3">
+      <label class="col-sm-3 col-form-label text-sm-end" for="payment_cc_expiration_month">Expiration</label>
+      <div class="col-sm-9 d-flex gap-2">
+        <%= f.number_field :cc_expiration_month, in: 1..12, placeholder: 'MM', class: "form-control w-auto" %>
+        <%= f.number_field :cc_expiration_year, in: Date.today.year..(Date.today.year + 20), placeholder: 'YYYY', class: "form-control w-auto" %>
+      </div>
     </div>
-    <%= f.input :cc_code, label: "CVC", input_html: {max_length: 4, style: "width: 100px;", placeholder: 'XXX'} %>
-    </span>
+    <%= f.input :cc_code, label: "CVC", input_html: {maxlength: 4, style: "width: 100px;", placeholder: 'XXX'} %>
+  </div>
   <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
 
 <% end %>
@@ -47,22 +49,3 @@
     <li class="active">new</li>
   <% end %>
 <% end %>
-
-
-<% content_for :head do %>
-  <script>
-      $(document).ready(function () {
-
-          $("#payment_payment_method_id").change(function () {
-              if ($(this).val() == "")
-                  $(".manual-entry").show();
-              else
-                  $(".manual-entry").hide();
-          });
-
-          $("#payment_payment_method_id").trigger('change');
-
-      });
-  </script>
-<% end %>
-

@@ -1,10 +1,10 @@
 <h2>
-  <%= link_to "edit", edit_admin_billing_billing_arrangement_path(@billing_arrangement), class: "btn btn-sm btn-default pull-right" %>
+  <%= link_to "edit", edit_admin_billing_billing_arrangement_path(@billing_arrangement), class: "btn btn-sm btn-outline-secondary float-end" %>
   <h2><i class="fa fa-project-diagram"></i> Billing Arrangement: <%= @billing_arrangement.id %></h2>
   <hr/>
 
   <div class="col-md-6">
-    <table class="table table-condensed table-bordered summary">
+    <table class="table table-sm table-bordered summary">
       <tr>
         <th></th>
         <th>Entity</th>
@@ -48,10 +48,10 @@
         <tr>
           <th></th>
           <th>Item</th>
-          <th class="text-right">MSRP</th>
-          <th class="text-right">Calculated COGS</th>
-          <th class="text-right">COGS in DB</th>
-          <th class="text-right">Transaction Fees</th>
+          <th class="text-end">MSRP</th>
+          <th class="text-end">Calculated COGS</th>
+          <th class="text-end">COGS in DB</th>
+          <th class="text-end">Transaction Fees</th>
         </tr>
         <% ap_list.each do |ap|
           fees = @billing_arrangement.seller_transaction_fee
@@ -67,7 +67,7 @@
         %>
           <tr>
             <td>
-        <span class="order-item-thumbnail hidden-print">
+        <span class="order-item-thumbnail d-print-none">
           <a href="<%= cdn_image_url file_path, 800, 700, 0 %>" data-lightbox="image-1">
             <img src="<%= cdn_image_url file_path, 50, 50, 2 %>" title="product" height="50"/>
           </a>
@@ -75,15 +75,15 @@
             </td>
             <td><%= link_to ap.product.name, admin_store_product_path(ap.product_id) %><br><%= ap.product.item_number %>
             </td>
-            <td class="text-right"><%= number_to_currency(ap.product.msrp) %></td>
-            <td class="text-right"><%= number_to_currency(ap.product.negotiated_price(@billing_arrangement.seller_id)) %></td>
-            <td class="text-right"><%= number_to_currency(ap.price) %></td>
-            <td class="text-right"><%= number_to_currency(fees) %></td>
+            <td class="text-end"><%= number_to_currency(ap.product.msrp) %></td>
+            <td class="text-end"><%= number_to_currency(ap.product.negotiated_price(@billing_arrangement.seller_id)) %></td>
+            <td class="text-end"><%= number_to_currency(ap.price) %></td>
+            <td class="text-end"><%= number_to_currency(fees) %></td>
           </tr>
         <% end %>
       </table>
 
-      <%= link_to update_prices_admin_billing_billing_arrangement_path(@billing_arrangement), class: "btn btn-sm btn-default" do %>
+      <%= link_to update_prices_admin_billing_billing_arrangement_path(@billing_arrangement), class: "btn btn-sm btn-outline-secondary" do %>
         <i class="fa fa-sync-alt"></i> Update Prices
       <% end %>
 
