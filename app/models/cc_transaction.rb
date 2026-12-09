@@ -24,6 +24,21 @@ class CcTransaction < ActiveRecord::Base
   belongs_to :payment_method
   validates_presence_of :gateway, :action, :amount, :result
 
+  # The gateway's reply, stored as a YAML dump of an
+  # ActiveMerchant::Billing::Response. Read back as plain data (no Ruby
+  # objects are built); nil if it can't be read.
+  def gateway_response
+    return @gateway_response if defined?(@gateway_response)
+
+    @gateway_response = begin
+      yaml = data.to_s.sub(%r{\A--- !ruby/object:\S+}, "---")
+      parsed = YAML.safe_load(yaml, permitted_classes: [Symbol, Date, Time, BigDecimal], aliases: true)
+      parsed.is_a?(Hash) ? parsed : nil
+    rescue StandardError
+      nil
+    end
+  end
+
   # PUNDIT
   def self.policy_class
     ApplicationPolicy

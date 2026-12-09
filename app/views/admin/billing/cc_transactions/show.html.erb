@@ -1,28 +1,101 @@
-<h2>Transaction ID: <%= @cc_transaction.id %></h2>
+<%
+  t = @cc_transaction
+  ok = t.result == "OK"
+  r = t.gateway_response || {}
+  params_h = r["params"].is_a?(Hash) ? r["params"] : {}
+  card = params_h.dig("payment_method_details", "card") || params_h["source"]
+  card = nil unless card.is_a?(Hash)
+  checks = card && card["checks"].is_a?(Hash) ? card["checks"] : {}
+  error = params_h["error"].is_a?(Hash) ? params_h["error"] : {}
+  failure = params_h["failure_message"].presence || error["message"].presence
+  check_badge = lambda do |v|
+    case v.to_s
+    when "pass" then tag.span("Pass", class: "badge text-bg-success")
+    when "fail" then tag.span("Fail", class: "badge text-bg-danger")
+    when "" then nil
+    else tag.span(v.to_s.humanize, class: "badge text-bg-secondary")
+    end
+  end
+%>
 
-<table class="table table-sm table-bordered summary">
-  <%= obj_property(@cc_transaction, :payment_method) { |x| link_to x.to_s, admin_billing_payment_method_path(x) } %>
-  <%= obj_property @cc_transaction, :created_at %>
-  <%= obj_property @cc_transaction, :amount %>
-  <%= obj_property @cc_transaction, :gateway %>
-  <%= obj_property @cc_transaction, :action %>
-  <%= obj_property @cc_transaction, :result %>
-</table>
+<h2>
+  <i class="fa fa-credit-card"></i>
+  <%= t.gateway.to_s.titleize %> <%= t.action %> · <%= number_to_currency t.amount %>
+  <span class="badge <%= ok ? "text-bg-success" : "text-bg-danger" %> fs-6 align-middle ms-1"><%= ok ? "OK" : t.result.to_s.titleize %></span>
+  <% if r["test"] %><span class="badge text-bg-warning fs-6 align-middle">Test</span><% end %>
+</h2>
+<hr/>
 
-<h3>Debug</h3>
-<pre>
-  <%= @cc_transaction.data %>
-</pre>
+<div class="row g-4">
+  <div class="col-xl-6">
+    <div class="card mb-4">
+      <div class="card-header">Transaction</div>
+      <table class="table table-sm summary admin-details mb-0">
+        <%= admin_detail_row "Amount", number_to_currency(t.amount) %>
+        <%= admin_detail_row "Action", t.action.to_s.humanize %>
+        <%= admin_detail_row "Result", tag.span(ok ? "OK" : t.result, class: "badge #{ok ? "text-bg-success" : "text-bg-danger"}") %>
+        <%= admin_detail_row "Payment method",
+                             (link_to(t.payment_method.to_s, admin_billing_payment_method_path(t.payment_method)) if t.payment_method) %>
+        <%= admin_detail_row "Gateway", t.gateway.to_s.titleize %>
+        <%= admin_detail_row "Created", systime(t.created_at) %>
+      </table>
+    </div>
+  </div>
 
+  <div class="col-xl-6">
+    <div class="card mb-4">
+      <div class="card-header">Gateway response</div>
+      <% if r.empty? %>
+        <div class="card-body light">The stored response could not be read; see the raw response below.</div>
+      <% else %>
+        <table class="table table-sm summary admin-details mb-0">
+          <%= admin_detail_row "Message", r["message"] %>
+          <% if failure && failure != r["message"] %>
+            <%= admin_detail_row "Failure", tag.span(failure, class: "text-danger") %>
+          <% end %>
+          <% if r["error_code"].present? || error["decline_code"].present? %>
+            <%= admin_detail_row "Error code", tag.span([r["error_code"], error["decline_code"]].compact_blank.uniq.join(" · "), class: "admin-mono") %>
+          <% end %>
+          <%= admin_detail_row "Authorization", (tag.span(r["authorization"], class: "admin-mono admin-break") if r["authorization"].present?) %>
+          <% if params_h["status"].present? %>
+            <%= admin_detail_row "Status", params_h["status"].to_s.humanize %>
+          <% end %>
+          <% if card %>
+            <%= admin_detail_row "Card",
+                                 safe_join([card["brand"].to_s.titleize, ("•••• #{card['last4']}" if card["last4"]),
+                                            ("exp #{card['exp_month']}/#{card['exp_year']}" if card["exp_month"])].compact_blank, " · ") %>
+          <% end %>
+          <% if checks.any? %>
+            <%= admin_detail_row "Checks",
+                                 safe_join([["CVC", checks["cvc_check"]], ["Address", checks["address_line1_check"]],
+                                            ["ZIP", checks["address_postal_code_check"]]]
+                                             .filter_map { |label, v| (b = check_badge.call(v)) && safe_join([label, " ", b]) }, " · ") %>
+          <% end %>
+          <% if params_h["refunded"] || params_h["amount_refunded"].to_i > 0 %>
+            <%= admin_detail_row "Refunded", number_to_currency(params_h["amount_refunded"].to_i / 100.0) %>
+          <% end %>
+          <% if params_h["receipt_url"].present? %>
+            <%= admin_detail_row "Receipt", link_to("View receipt", params_h["receipt_url"], target: "_blank", rel: "noopener") %>
+          <% end %>
+        </table>
+      <% end %>
+    </div>
+  </div>
+</div>
 
-
-<% content_for :title do %>
-  Transaction ID: <%= @cc_transaction.id %>
+<% if t.data.present? %>
+  <details class="card">
+    <summary class="card-header">Raw gateway response</summary>
+    <pre class="card-body small mb-0" style="max-height: 32rem; overflow: auto;"><%= t.data %></pre>
+  </details>
 <% end %>
+
+
+<% content_for :title, "Transaction #{t.id}" %>
 
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">Billing</a></li>
   <li><%= link_to "CC Transactions", admin_billing_cc_transactions_path %></li>
-  <li class="active">Transaction ID: <%= @cc_transaction.id %></li>
+  <li class="active">Transaction <%= t.id %></li>
 <% end %>
