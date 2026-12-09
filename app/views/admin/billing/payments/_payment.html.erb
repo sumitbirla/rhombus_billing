@@ -1,9 +1,9 @@
 <% pmt = payment %>
 <tr>
   <td><%= link_to pmt.id.to_s, admin_billing_payment_path(pmt) %></td>
-  <td><%= systime_short pmt.created_at %></td>
+  <td class="text-nowrap"><%= systime_short pmt.created_at %></td>
   <td><%= link_to_user_or_affiliate pmt, :payments %></td>
-  <td>
+  <td class="text-nowrap">
     <% if pmt.payable_type == "Order" %>
       <%= link_to "Order ##{pmt.payable_id}", admin_store_order_path(pmt.payable_id) %>
     <% elsif pmt.payable_type == "UserPackage" %>
@@ -15,8 +15,12 @@
       <%= link_to "Invoice ##{pmt.payable_id}", admin_billing_invoice_path(pmt.payable_id) %>
     <% end %>
   </td>
-  <td><%= pmt.transaction_id %></td>
-  <td><%= pmt.payment_method.card_brand + " " + pmt.payment_method.card_display unless pmt.payment_method.nil? %></td>
+  <td class="text-truncate" style="max-width: 11rem;" title="<%= pmt.transaction_id %>">
+    <span class="admin-mono small"><%= pmt.transaction_id %></span>
+  </td>
+  <td class="text-nowrap"><%= "#{pmt.payment_method.card_brand} #{pmt.payment_method.card_display}" if pmt.payment_method %></td>
   <td><%= pmt.memo %></td>
-  <td class="text-end"><%= number_to_currency(pmt.amount, negative_format: "(%u%n)") %></td>
+  <td class="text-end text-nowrap">
+    <span class="<%= "text-danger" if pmt.amount.negative? %>"><%= number_to_currency(pmt.amount, negative_format: "(%u%n)") %></span>
+  </td>
 </tr>

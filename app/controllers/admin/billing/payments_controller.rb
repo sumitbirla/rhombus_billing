@@ -3,10 +3,15 @@ class Admin::Billing::PaymentsController < Admin::BaseController
   def index
     authorize Payment.new
 
-    @payments = Payment.includes(:user, :affiliate).order(created_at: :desc)
-    @payments = @payments.where(user_id: params[:uid]) unless params[:uid].nil?
-    @payments = @payments.where("created_at > '#{params[:start_date]}'") unless params[:start_date].blank?
-    @payments = @payments.where("created_at < '#{params[:end_date]}'") unless params[:end_date].blank?
+    @payments = Payment.includes(:user, :affiliate, :payment_method).order(created_at: :desc)
+    @payments = @payments.where(user_id: params[:uid]) if params[:uid].present?
+
+    # Dates come from the filter form; anything that isn't a date is ignored.
+    # The end date is inclusive (the whole day).
+    @start_date = (Date.parse(params[:start_date]) rescue nil) if params[:start_date].present?
+    @end_date = (Date.parse(params[:end_date]) rescue nil) if params[:end_date].present?
+    @payments = @payments.where(created_at: @start_date.beginning_of_day..) if @start_date
+    @payments = @payments.where(created_at: ...@end_date.next_day.beginning_of_day) if @end_date
 
     if params[:type] == "debit"
       @payments = @payments.where("amount < 0.0")
