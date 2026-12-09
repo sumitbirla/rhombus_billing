@@ -63,7 +63,7 @@
   <% @payment_method.payments.order('created_at DESC').each do |payment| %>
     <tr>
       <td><%= payment.id %></td>
-      <td><%= systime payment.created_at %></td>
+      <td><%= systime_short payment.created_at %></td>
       <td>
         <% if payment.user_id %>
           <%= link_to payment.user.name, admin_system_user_path(payment.user) %>

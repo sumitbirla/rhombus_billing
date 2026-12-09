@@ -26,7 +26,7 @@
       <td><%= pm.expiration_month %>/<%= pm.expiration_year %></td>
       <td>
         <% if pm.last_transaction_date %>
-          <%= systime pm.last_transaction_date %>
+          <%= systime_short pm.last_transaction_date %>
         <% else %>
           -
         <% end %>

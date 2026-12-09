@@ -1,7 +1,7 @@
 <% pmt = payment %>
 <tr>
   <td><%= link_to pmt.id.to_s, admin_billing_payment_path(pmt) %></td>
-  <td><%= systime pmt.created_at %></td>
+  <td><%= systime_short pmt.created_at %></td>
   <td><%= link_to_user_or_affiliate pmt, :payments %></td>
   <td>
     <% if pmt.payable_type == "Order" %>

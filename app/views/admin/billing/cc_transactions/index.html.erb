@@ -36,7 +36,7 @@
   <% @cc_transactions.each do |tran| %>
     <tr>
       <td><%= link_to tran.id.to_s, admin_billing_cc_transaction_path(tran) %></td>
-      <td><%= systime tran.created_at %></td>
+      <td><%= systime_short tran.created_at %></td>
       <td>
         <% unless tran.payment_method.nil? %>
           <%= link_to tran.payment_method.to_s, admin_billing_payment_method_path(tran.payment_method) %>
