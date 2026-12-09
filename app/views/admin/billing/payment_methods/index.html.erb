@@ -1,48 +1,72 @@
-<%= link_to new_admin_billing_payment_method_path, class: 'btn btn-sm btn-outline-secondary float-end' do %>
+<%= link_to new_admin_billing_payment_method_path, class: 'btn btn-sm btn-primary float-end' do %>
   <i class="fa fa-plus"></i> New credit card
 <% end %>
-<h2><i class="fa fa-credit-card"></i> &nbsp;Payment Methods</h2>
+<h2><i class="fa fa-credit-card"></i> Payment Methods</h2>
+<hr>
 
+<% this_month = Date.current.beginning_of_month %>
+<%= will_paginate @payment_methods %>
 <table class="table table-striped table-sm">
-  <tr>
-    <th>ID</th>
-    <th>Card Holder</th>
-    <th>Number</th>
-    <th>Brand</th>
-    <th>Expiration</th>
-    <th>Last Transaction</th>
-    <th>Result</th>
-    <th class="text-center">Attempts</th>
-    <th class="text-center">Default ?</th>
-    <th class="text-center">Status</th>
-    <th>&nbsp;</th>
-  </tr>
-  <% @payment_methods.each do |pm| %>
+  <thead>
     <tr>
-      <td><%= link_to pm.id.to_s, admin_billing_payment_method_path(pm) %></td>
-      <td><%= link_to pm.cardholder_name, admin_system_user_path(pm.user_id) %></td>
-      <td><%= pm.card_display %></td>
-      <td><%= pm.card_brand.titlecase %></td>
-      <td><%= pm.expiration_month %>/<%= pm.expiration_year %></td>
-      <td>
-        <% if pm.last_transaction_date %>
-          <%= systime_short pm.last_transaction_date %>
-        <% else %>
-          -
-        <% end %>
-      </td>
-      <td><%= pm.last_transaction_result %></td>
-      <td class="text-center"><%= pm.bill_attempts %></td>
-      <td class="text-center"><%= tick pm.default %></td>
-      <td class="text-center"><%= pm.status %></td>
-      <td>
-        <%= link_to "delete",
-                    {action: "destroy", id: pm.id},
-                    method: :delete,
-                    data: {confirm: "Are you sure?"} %>
-      </td>
+      <th>Card holder</th>
+      <th>Card</th>
+      <th>Expires</th>
+      <th>Status</th>
+      <th>Last charge</th>
+      <th class="actions"></th>
     </tr>
-  <% end %>
+  </thead>
+  <tbody>
+    <% @payment_methods.each do |pm| %>
+      <% expired = (Date.new(pm.expiration_year, pm.expiration_month, 1) < this_month rescue false) %>
+      <tr>
+        <td>
+          <%= link_to pm.cardholder_name, admin_billing_payment_method_path(pm) %>
+          <% if pm.user && pm.user.name.to_s.casecmp(pm.cardholder_name.to_s.strip) != 0 %>
+            <div class="small text-body-secondary">
+              <%= link_to pm.user.name, admin_system_user_path(pm.user_id), class: "link-secondary" %>
+            </div>
+          <% end %>
+        </td>
+        <td class="text-nowrap">
+          <%= pm.card_brand.to_s.titlecase %>
+          <span class="admin-mono">•••• <%= pm.card_display.to_s.delete_prefix("x-") %></span>
+          <% if pm.default %><span class="badge text-bg-secondary ms-1">Default</span><% end %>
+        </td>
+        <td class="text-nowrap">
+          <%= format("%02d/%d", pm.expiration_month, pm.expiration_year) %>
+          <% if expired %><span class="badge text-bg-warning ms-1">Expired</span><% end %>
+        </td>
+        <td class="text-nowrap">
+          <% if pm.status == "D" %>
+            <span class="badge text-bg-danger">Declined</span>
+          <% elsif pm.status == "A" %>
+            <span class="badge text-bg-success">Active</span>
+          <% else %>
+            <span class="badge text-bg-secondary"><%= pm.status %></span>
+          <% end %>
+          <% if pm.bill_attempts.to_i > 0 %>
+            <div class="small text-body-secondary"><%= pluralize(pm.bill_attempts, "failed attempt") %></div>
+          <% end %>
+        </td>
+        <td>
+          <% if pm.last_transaction_date %>
+            <span class="text-nowrap"><%= systime_short pm.last_transaction_date %></span>
+            <div class="small <%= pm.status == "D" ? "text-danger" : "text-body-secondary" %>"><%= pm.last_transaction_result %></div>
+          <% else %>
+            <span class="light">Never charged</span>
+          <% end %>
+        </td>
+        <td class="actions">
+          <%= link_to "delete",
+                      {action: "destroy", id: pm.id},
+                      method: :delete,
+                      data: {confirm: "Delete #{pm.cardholder_name}'s #{pm.card_brand.to_s.titlecase} card ending #{pm.card_display.to_s.delete_prefix("x-")}?"} %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
 </table>
 
 <%= render 'admin/shared/table_summary', data: @payment_methods %>
