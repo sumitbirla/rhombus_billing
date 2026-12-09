@@ -1,23 +1,25 @@
 <%= link_to new_admin_billing_billing_arrangement_path, class: 'btn btn-sm btn-outline-secondary float-end' do %>
-  <i class="fa fa-edit"></i> New arrangement
+  <i class="fa fa-plus"></i> New arrangement
 <% end %>
 <h2><i class="fa fa-project-diagram"></i> Billing Arrangements</h2>
 <hr>
 
 <table class="table table-striped table-sm">
-  <tr>
-    <th>ID
-    </td>
-    <th>Dropshipper</th>
-    <th>Seller</th>
-    <th>Dropshipper Fee</th>
-    <th>Seller Fee</th>
-    <th>Percent of MSRP</th>
-    <th class="text-center">Invoice Seller?</th>
-    <th>Created</th>
-    <th>&nbsp;</th>
-  </tr>
-  <%= render @billing_arrangements %>
+  <thead>
+    <tr>
+      <th>Dropshipper</th>
+      <th>Seller</th>
+      <th class="text-end">Dropshipper fee</th>
+      <th class="text-end">Seller fee</th>
+      <th class="text-end">% of MSRP</th>
+      <th>Options</th>
+      <th>Created</th>
+      <th class="actions"></th>
+    </tr>
+  </thead>
+  <tbody>
+    <%= render @billing_arrangements %>
+  </tbody>
 </table>
 
 <%= render 'admin/shared/table_summary', data: @billing_arrangements %>
