@@ -1,0 +1,12 @@
+<%# Link to what a payment is for (order, package, shipment or invoice). %>
+<% case payment.payable_type %>
+<% when "Order" %>
+  <%= link_to "Order ##{payment.payable_id}", admin_store_order_path(payment.payable_id) %>
+<% when "UserPackage" %>
+  <% user_package = UserPackage.find_by(id: payment.payable_id) %>
+  <%= link_to "#{user_package&.package&.name} package [#{payment.payable_id}]", admin_billing_user_package_path(payment.payable_id) %>
+<% when "Shipment" %>
+  <%= link_to "Shipment #{Shipment.find_by(id: payment.payable_id) || payment.payable_id}", admin_store_shipment_path(payment.payable_id) %>
+<% when "Invoice" %>
+  <%= link_to "Invoice ##{payment.payable_id}", admin_billing_invoice_path(payment.payable_id) %>
+<% end %>

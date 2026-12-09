@@ -67,7 +67,7 @@ Rails.application.routes.draw do
       end
       resources :payments do 
         member do
-          get 'refund'
+          post 'refund'
         end
       end
     end

@@ -1,48 +1,65 @@
-<h2>Payment ID: <%= @payment.id %></h2>
+<% pmt = @payment %>
+<h2>
+  <i class="fa fa-money-check-alt"></i>
+  Payment <%= pmt.id %> · <span class="<%= "text-danger" if pmt.amount.negative? %>"><%= number_to_currency(pmt.amount, negative_format: "(%u%n)") %></span>
+  <% if pmt.amount.negative? %><span class="badge text-bg-danger fs-6 align-middle">Refund</span><% end %>
+</h2>
+<hr/>
 
-<div class="row">
-  <div class="col-md-6">
-    <table class="table table-sm table-bordered summary">
-      <%= obj_property(@payment, :user) { |x| link_to x.name, admin_system_user_path(x, q: :payments) } %>
-      <%= obj_property @payment, :created_at %>
-      <%= obj_property @payment, :amount %>
-      <tr>
-        <td>REF:</td>
-        <td>
-          <% if @payment.payable_type == "order" %>
-            <%= link_to "Order ##{@payment.payable_id}", admin_store_order_path(@payment.payable_id) %>
-          <% elsif @payment.payable_type == "UserPackage" %>
-            <%= link_to UserPackage.find(@payment.payable_id).package.name + " package [#{@payment.payable_id}]", admin_billing_user_package_path(@payment.payable_id) %>
-          <% elsif @payment.payable_type == "shipment" %>
-            <% shipment = Shipment.find_by(id: @payment.payable_id) %>
-            <%= link_to "Shipment #{shipment}", admin_store_shipment_path(@payment.payable_id) %>
-          <% end %>
-        </td>
-      </tr>
-      <%= obj_property @payment, :transaction_id %>
-      <%= obj_property @payment, :memo %>
-      <%= obj_property @payment, :payment_method %>
-    </table>
+<div class="row g-4">
+  <div class="col-xl-6">
+    <div class="card mb-4">
+      <div class="card-header">Details</div>
+      <table class="table table-sm summary admin-details mb-0">
+        <%= admin_detail_row (pmt.user ? "User" : "Affiliate"), link_to_user_or_affiliate(pmt, :payments) %>
+        <%= admin_detail_row "Date", systime(pmt.created_at) %>
+        <%= admin_detail_row "Amount", number_to_currency(pmt.amount, negative_format: "(%u%n)") %>
+        <%= admin_detail_row "For", (render("admin/billing/payments/payable_link", payment: pmt) if pmt.payable_type.present?) %>
+        <%= admin_detail_row "Payment method",
+                             (link_to(pmt.payment_method.to_s, admin_billing_payment_method_path(pmt.payment_method)) if pmt.payment_method) %>
+        <%= admin_detail_row "Transaction", (tag.span(pmt.transaction_id, class: "admin-mono admin-break") if pmt.transaction_id.present?) %>
+        <%= admin_detail_row "Memo", pmt.memo %>
+      </table>
+    </div>
   </div>
+
+  <% if pmt.amount.positive? %>
+    <div class="col-xl-6">
+      <div class="card mb-4 border-danger-subtle">
+        <div class="card-header">Refund</div>
+        <div class="card-body">
+          <%= form_with url: refund_admin_billing_payment_path(pmt), method: :post, skip_enforcing_utf8: true, class: "row g-3" do %>
+            <div class="col-sm-5">
+              <%= label_tag :amount, "Amount", class: "form-label" %>
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <%= number_field_tag :amount, format("%.2f", pmt.amount), step: "0.01", min: "0.01", max: pmt.amount,
+                                     required: true, class: "form-control text-end" %>
+              </div>
+              <div class="form-text">Up to <%= number_to_currency pmt.amount %>.</div>
+            </div>
+            <div class="col-sm-7">
+              <%= label_tag :memo, "Memo", class: "form-label" %>
+              <%= text_field_tag :memo, nil, class: "form-control", placeholder: "Reason for the refund" %>
+            </div>
+            <div class="col-12">
+              <%= submit_tag "Refund", name: nil, class: "btn btn-danger",
+                             data: { confirm: "Refund this amount to #{pmt.payment_method || "the original payment method"}? This can't be undone.",
+                                     disable_with: "Refunding…" } %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
 </div>
 
 
-<% if @payment.amount > 0.0 %>
-  <form method="get" action="/admin/billing/payments/<%= @payment.id %>/refund">
-    <b>Amount:</b> <input type="number" name="amount" value="<%= @payment.amount %>"> &nbsp; &nbsp;
-    <b>Memo:</b> <input type="text" name="memo"> &nbsp; &nbsp;
-    <button class="btn btn-sm btn-danger">Refund</button>
-  </form>
-<% end %>
-
-
-<% content_for :title do %>
-  Payment ID: <%= @payment.id %>
-<% end %>
+<% content_for :title, "Payment #{pmt.id}" %>
 
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">Billing</a></li>
   <li><%= link_to "Payments", admin_billing_payments_path %></li>
-  <li class="active">Payment ID: <%= @payment.id %></li>
+  <li class="active">Payment <%= pmt.id %></li>
 <% end %>

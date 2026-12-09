@@ -93,9 +93,16 @@ class Admin::Billing::PaymentsController < Admin::BaseController
   def refund
     @payment = Payment.find(params[:id])
     authorize @payment, :update?
-    response = @payment.refund(params[:amount].to_f, params[:memo])
+
+    amount = params[:amount].to_d.round(2)
+    unless @payment.amount.positive? && amount.positive? && amount <= @payment.amount
+      return redirect_to admin_billing_payment_path(@payment),
+                         alert: "Refund amount must be more than $0 and at most #{helpers.number_to_currency(@payment.amount)}."
+    end
+
+    response = @payment.refund(amount.to_f, params[:memo])
     flash[:notice] = response.message
-    redirect_back(fallback_location: admin_root_path)
+    redirect_to admin_billing_payment_path(@payment)
   end
 
 

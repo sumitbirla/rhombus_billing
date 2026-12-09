@@ -4,16 +4,7 @@
   <td class="text-nowrap"><%= systime_short pmt.created_at %></td>
   <td><%= link_to_user_or_affiliate pmt, :payments %></td>
   <td class="text-nowrap">
-    <% if pmt.payable_type == "Order" %>
-      <%= link_to "Order ##{pmt.payable_id}", admin_store_order_path(pmt.payable_id) %>
-    <% elsif pmt.payable_type == "UserPackage" %>
-      <%= link_to UserPackage.find(pmt.payable_id).package.name + " package [#{pmt.payable_id}]", admin_billing_user_package_path(pmt.payable_id) %>
-    <% elsif pmt.payable_type == "Shipment" %>
-      <% shipment = Shipment.find_by(id: pmt.payable_id) %>
-      <%= link_to "Shipment #{shipment}", admin_store_shipment_path(pmt.payable_id) %>
-    <% elsif pmt.payable_type == "Invoice" %>
-      <%= link_to "Invoice ##{pmt.payable_id}", admin_billing_invoice_path(pmt.payable_id) %>
-    <% end %>
+    <%= render "admin/billing/payments/payable_link", payment: pmt %>
   </td>
   <td class="text-truncate" style="max-width: 11rem;" title="<%= pmt.transaction_id %>">
     <span class="admin-mono small"><%= pmt.transaction_id %></span>
