@@ -1,31 +1,68 @@
-<h2><%= @billing_arrangement %></h2>
-<hr>
+<% ba = @billing_arrangement %>
+<h2>
+  <i class="fa fa-project-diagram"></i>
+  <% if ba.persisted? %>
+    <%= ba.affiliate %> <i class="fa fa-arrows-left-right fa-xs text-body-tertiary mx-1" aria-label="and"></i> <%= ba.seller %>
+  <% else %>
+    New billing arrangement
+  <% end %>
+</h2>
+<hr/>
 
-<%= simple_form_for [:admin, :billing, @billing_arrangement] do |f| %>
-
+<%= simple_form_for [:admin, :billing, ba], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <%= f.association :affiliate, collection: Cache.affiliate_list('dropshippers') %>
-  <%= f.association :seller, collection: Affiliate.where(active: true).order(:name) %>
-  <%= f.input :percent_of_msrp %>
-  <%= f.input :dropshipper_transaction_fee %>
-  <%= f.input :seller_transaction_fee %>
-  <%= f.input :seller_transaction_percent %>
-  <%= f.input :uses_seller_shipping_account %>
-  <%= f.input :invoice_seller %>
+  <div class="card mb-4">
+    <div class="card-header">Parties</div>
+    <div class="card-body row g-3">
+      <%= f.association :affiliate, label: "Dropshipper", collection: Cache.affiliate_list('dropshippers'),
+                        wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.association :seller, collection: Affiliate.where(active: true).order(:name),
+                        wrapper_html: { class: "col-md-6 mb-0" } %>
+    </div>
+  </div>
 
-  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+  <div class="card mb-4">
+    <div class="card-header">Fees</div>
+    <div class="card-body row g-3">
+      <% [[:dropshipper_transaction_fee, "Dropshipper fee", "$", :prepend],
+          [:seller_transaction_fee, "Seller fee", "$", :prepend],
+          [:seller_transaction_percent, "Seller % of COGS", "%", :append],
+          [:percent_of_msrp, "Percent of MSRP", "%", :append]].each do |attr, label, unit, side| %>
+        <%= f.input attr, label: label, wrapper_html: { class: "col-sm-6 col-lg-3 mb-0" } do %>
+          <div class="input-group">
+            <% if side == :prepend %><span class="input-group-text"><%= unit %></span><% end %>
+            <% value = f.object.public_send(attr) %>
+            <%= f.number_field attr, step: "0.01", min: 0, value: (format("%.2f", value) if value),
+                               class: "form-control text-end#{' is-invalid' if f.object.errors[attr].any?}" %>
+            <% if side == :append %><span class="input-group-text"><%= unit %></span><% end %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
 
+  <div class="card mb-4">
+    <div class="card-header">Options</div>
+    <div class="card-body row g-2">
+      <%= f.input :invoice_seller, label: "Invoice the seller", wrapper_html: { class: "col-12 mb-0" } %>
+      <%= f.input :uses_seller_shipping_account, label: "Use the seller's shipping account", wrapper_html: { class: "col-12 mb-0" } %>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", admin_billing_billing_arrangements_path, class: "btn btn-outline-secondary" %>
+  </div>
 <% end %>
 
 
-
-<% content_for :title, "Billing Arrangement" %>
+<% content_for :title, ba.persisted? ? "Billing arrangement: #{ba.affiliate} / #{ba.seller}" : "New billing arrangement" %>
 
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">Billing</a></li>
   <li><%= link_to "Billing Arrangements", admin_billing_billing_arrangements_path %></li>
-  <li class="active"><%= @billing_arrangement.persisted? ? "edit" : "new" %></li>
+  <li class="active"><%= ba.persisted? ? "Edit" : "New" %></li>
 <% end %>
-
