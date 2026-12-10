@@ -29,6 +29,6 @@
     <%= link_to "delete",
                 {action: "destroy", id: ba.id},
                 method: :delete,
-                data: {confirm: "Delete the billing arrangement between #{ba.affiliate.name} and #{ba.seller.name}?"} %>
+                data: {confirm: "Delete the billing arrangement between #{ba.affiliate.name} and #{ba.seller.name}?\n\nThis also resets #{ba.seller.name}'s prices for #{ba.affiliate.name}'s products to the standard reseller price."} %>
   </td>
 </tr>

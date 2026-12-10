@@ -3,6 +3,8 @@ class Admin::Billing::BillingArrangementsController < Admin::BaseController
   def index
     authorize BillingArrangement.new
     @billing_arrangements = BillingArrangement.includes(:affiliate, :seller).order(created_at: :desc)
+    @billing_arrangements = @billing_arrangements.where(seller_id: params[:seller_id].to_i) if params[:seller_id].present?
+    @billing_arrangements = @billing_arrangements.where(affiliate_id: params[:affiliate_id].to_i) if params[:affiliate_id].present?
 
     respond_to do |format|
       format.html { @billing_arrangements = @billing_arrangements.paginate(page: params[:page], per_page: @per_page) }

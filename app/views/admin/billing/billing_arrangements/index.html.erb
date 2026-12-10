@@ -1,8 +1,26 @@
-<%= link_to new_admin_billing_billing_arrangement_path, class: 'btn btn-sm btn-outline-secondary float-end' do %>
+<%= link_to new_admin_billing_billing_arrangement_path, class: 'btn btn-sm btn-primary float-end' do %>
   <i class="fa fa-plus"></i> New arrangement
 <% end %>
 <h2><i class="fa fa-project-diagram"></i> Billing Arrangements</h2>
 <hr>
+
+<%
+  sellers = Affiliate.where(id: BillingArrangement.select(:seller_id)).order(:name)
+  dropshippers = Affiliate.where(id: BillingArrangement.select(:affiliate_id)).order(:name)
+  filtering = params[:seller_id].present? || params[:affiliate_id].present?
+%>
+<%= form_tag admin_billing_billing_arrangements_path, method: :get, enforce_utf8: false, class: "d-flex flex-wrap gap-2 align-items-center mb-3" do %>
+  <%= select_tag :seller_id, options_from_collection_for_select(sellers, :id, :name, params[:seller_id]),
+                 include_blank: "All sellers", class: "form-select form-select-sm w-auto", onchange: "this.form.requestSubmit()" %>
+  <%= select_tag :affiliate_id, options_from_collection_for_select(dropshippers, :id, :name, params[:affiliate_id]),
+                 include_blank: "All dropshippers", class: "form-select form-select-sm w-auto", onchange: "this.form.requestSubmit()" %>
+  <noscript><button class="btn btn-sm btn-outline-secondary">Filter</button></noscript>
+  <% if filtering %>
+    <%= link_to admin_billing_billing_arrangements_path, class: "btn btn-sm btn-link text-body-secondary" do %>
+      <i class="fa fa-xmark"></i> Clear
+    <% end %>
+  <% end %>
+<% end %>
 
 <table class="table table-striped table-sm">
   <thead>
@@ -19,6 +37,9 @@
   </thead>
   <tbody>
     <%= render @billing_arrangements %>
+    <% if @billing_arrangements.empty? %>
+      <tr><td colspan="8" class="text-body-secondary">No billing arrangements<%= " match these filters" if filtering %>.</td></tr>
+    <% end %>
   </tbody>
 </table>
 
