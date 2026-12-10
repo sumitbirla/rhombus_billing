@@ -11,7 +11,7 @@ class Admin::Billing::ServiceTypesController < Admin::BaseController
   end
 
   def new
-    @service_type = authorize ServiceType.new(name: 'New service type')
+    @service_type = authorize ServiceType.new(add_on: false, sort: ServiceType.maximum(:sort).to_i + 1)
     render 'edit'
   end
 

@@ -1,33 +1,39 @@
-<h2>
-  <%= @service_type.name %>
-</h2>
+<% st = @service_type %>
+<h2><i class="fa fa-concierge-bell"></i> <%= st.persisted? ? st.name : "New service type" %></h2>
 <hr/>
 
-<%= simple_form_for [:admin, :billing, @service_type] do |f| %>
-
+<%= simple_form_for [:admin, :billing, st], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <%= f.input :code, input_html: {class: 'short'} %>
-  <%= f.input :name %>
-  <%= f.input :quantity_type %>
-  <%= f.input :bill_frequency %>
-  <%= f.input :add_on %>
-  <%= f.input :sort %>
+  <div class="card mb-4">
+    <div class="card-header">Service type</div>
+    <div class="card-body row g-3">
+      <%= f.input :name, wrapper_html: { class: "col-md-8 mb-0" } %>
+      <%= f.input :code, input_html: { maxlength: 32, class: "font-monospace" }, wrapper_html: { class: "col-md-4 mb-0" } %>
+      <%= f.input :quantity_type, wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.input :bill_frequency, input_html: { maxlength: 32 },
+                  hint: "Shown after a subscription's service rate, as “$ … / frequency”.",
+                  wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.input :sort, label: "Sort order", input_html: { min: 0 }, wrapper_html: { class: "col-md-3 mb-0" } %>
+      <div class="col-md-9 d-flex align-items-end">
+        <%= f.input :add_on, label: "Add-on service", wrapper_html: { class: "mb-0 pb-2" } %>
+      </div>
+    </div>
+  </div>
 
-  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
-
+  <div class="d-flex gap-2">
+    <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", admin_billing_service_types_path, class: "btn btn-outline-secondary" %>
+  </div>
 <% end %>
 
 
-<% content_for :title do %>
-  Billing: <%= @service_type.name %>
-<% end %>
+<% content_for :title, st.persisted? ? "Service type: #{st.name}" : "New service type" %>
 
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">Billing</a></li>
   <li><%= link_to "Service Types", admin_billing_service_types_path %></li>
-  <li class="active"><%= @service_type.name %></li>
+  <li class="active"><%= st.persisted? ? st.name : "New" %></li>
 <% end %>
-
-
