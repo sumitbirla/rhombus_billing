@@ -12,8 +12,8 @@
   <tr>
     <th>Service Type</th>
     <th>Code</th>
-    <th class="calign">Qty Incl.</th>
-    <th class="calign">Trial Days</th>
+    <th class="text-center">Qty Incl.</th>
+    <th class="text-center">Trial Days</th>
     <th>Rate</th>
     <th>Hidden</th>
     <th></th>
@@ -22,8 +22,8 @@
     <tr>
       <td><%= pd.service_type.name %></td>
       <td><%= pd.service_type.code %></td>
-      <td class="calign"><%= pd.quantity %></td>
-      <td class="calign">
+      <td class="text-center"><%= pd.quantity %></td>
+      <td class="text-center">
         <% if pd.trial_days && pd.trial_days > 0 %>
           <%= pd.trial_days %> days
         <% else %>

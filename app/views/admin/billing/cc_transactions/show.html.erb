@@ -19,7 +19,7 @@
 %>
 
 <h2>
-  <i class="fa fa-credit-card"></i>
+  <i class="fa-regular fa-credit-card"></i>
   <%= t.gateway.to_s.titleize %> <%= t.action %> · <%= number_to_currency t.amount %>
   <span class="badge <%= ok ? "text-bg-success" : "text-bg-danger" %> fs-6 align-middle ms-1"><%= ok ? "OK" : t.result.to_s.titleize %></span>
   <% if r["test"] %><span class="badge text-bg-warning fs-6 align-middle">Test</span><% end %>
