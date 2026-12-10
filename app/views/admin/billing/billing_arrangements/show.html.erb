@@ -29,6 +29,12 @@
         <td><%= number_to_currency(@billing_arrangement.dropshipper_transaction_fee) %></td>
       </tr>
     </table>
+    <p class="small text-body-secondary">
+      Created <%= systime @billing_arrangement.created_at %>
+      <% if @billing_arrangement.updated_at && @billing_arrangement.updated_at - @billing_arrangement.created_at > 1 %>
+        · last changed <%= systime @billing_arrangement.updated_at %>
+      <% end %>
+    </p>
   </div>
 
 

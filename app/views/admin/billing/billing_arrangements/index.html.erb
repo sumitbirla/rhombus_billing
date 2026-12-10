@@ -31,14 +31,13 @@
       <th class="text-end">Seller fee</th>
       <th class="text-end">% of MSRP</th>
       <th>Options</th>
-      <th>Created</th>
       <th class="actions"></th>
     </tr>
   </thead>
   <tbody>
     <%= render @billing_arrangements %>
     <% if @billing_arrangements.empty? %>
-      <tr><td colspan="8" class="text-body-secondary">No billing arrangements<%= " match these filters" if filtering %>.</td></tr>
+      <tr><td colspan="7" class="text-body-secondary">No billing arrangements<%= " match these filters" if filtering %>.</td></tr>
     <% end %>
   </tbody>
 </table>
