@@ -1,19 +1,18 @@
 <%
-  start_date = Date.new(2500, 1, 1)
-  end_date = Date.new(1900, 1, 1)
-
-  invoiced_items = Payment.where(invoice_id: @invoice.id).where.not(payable_type: :invoice)
-  invoiced_items.each do |pmt|
-    date = sysdate(pmt.created_at)
-    date = pmt.payable.shipment.ship_date if pmt.payable_type == "ShipmentItem"
-    date = pmt.payable.ship_date if pmt.payable_type == "Shipment"
-    date = pmt.payable.submitted if pmt.payable_type == "Order"
-
-    date ||= Date.today
-
-    start_date = date if date < start_date
-    end_date = date if date > end_date
-  end
+  # Date each invoiced payment by what it charges for: the ship date for
+  # shipments, the submitted time for orders, else when it was recorded.
+  invoiced_items = Payment.where(invoice_id: @invoice.id).where.not(payable_type: :invoice).to_a
+  to_day = ->(t) { t.is_a?(Date) && !t.is_a?(DateTime) ? t : Date.parse(sysdate(t)) }
+  item_date = ->(pmt) {
+    d = case pmt.payable_type
+        when "ShipmentItem" then pmt.payable&.shipment&.ship_date
+        when "Shipment" then pmt.payable&.ship_date
+        when "Order" then pmt.payable&.submitted
+        end
+    to_day.(d || pmt.created_at)
+  }
+  dates = invoiced_items.map(&item_date)
+  fmt = ->(d) { d&.strftime("%b %-d, %Y") }
 %>
 
 <div class="float-end">
@@ -25,9 +24,16 @@
   <% end %>
 </div>
 
-<h2>
-  <span class='light float-end'><%= @invoice.from_affiliate %> &nbsp; </span>
-  Invoice #<%= @invoice.id %></h2>
+<h2 class="mb-1"><i class="fa fa-file-invoice-dollar"></i> Invoice #<%= @invoice.id %></h2>
+<div class="mb-2 d-flex flex-wrap gap-2 align-items-center small text-body-secondary">
+  <% if @invoice.paid %>
+    <span class="badge text-bg-success">Paid</span>
+  <% else %>
+    <span class="badge text-bg-warning">Unpaid</span>
+  <% end %>
+  <span><%= number_to_currency(@invoice.amount) %></span>
+  <span>· posted <%= fmt.(@invoice.post_date) %></span>
+</div>
 
 <hr>
 
@@ -35,7 +41,7 @@
 
   <div class="col-md-4">
     <div class="card mb-3">
-      <div class="card-header">From:</div>
+      <div class="card-header">From</div>
       <div class="card-body">
         <%= link_to @invoice.from_affiliate, admin_system_affiliate_path(@invoice.from_affiliate) %><br/>
         <%= @invoice.from_affiliate.address_as_text(delimiter: "<br>") unless @invoice.from_affiliate.nil? %>
@@ -45,7 +51,7 @@
 
   <div class="col-md-4">
     <div class="card mb-3">
-      <div class="card-header">Invoicee:</div>
+      <div class="card-header">Bill to</div>
       <div class="card-body">
         <%= link_to_user_or_affiliate @invoice %><br/>
         <%= @invoice.affiliate.address_as_text(delimiter: "<br>") unless @invoice.affiliate.nil? %>
@@ -55,13 +61,13 @@
 
   <div class="col-md-4">
     <div class="card mb-3 border-success-subtle card-success">
-      <div class="card-header">Payment:</div>
+      <div class="card-header">Payment</div>
       <div class="card-body">
-        <table class="summary">
-          <% if invoiced_items.length > 1 %>
+        <table class="summary admin-details">
+          <% if dates.any? %>
             <tr>
-              <td>Date Range</td>
-              <td><%= start_date %> to <%= end_date %></td>
+              <td>Covers</td>
+              <td><%= dates.min == dates.max ? fmt.(dates.min) : "#{fmt.(dates.min)} – #{fmt.(dates.max)}" %></td>
             </tr>
           <% end %>
           <tr>
@@ -75,22 +81,22 @@
                 <% if @invoice.due_date.nil? || @invoice.due_date == @invoice.post_date %>
                   Upon Receipt
                 <% else %>
-                  <%= sysdate @invoice.due_date %>
+                  <%= fmt.(@invoice.due_date) %>
                 <% end %>
               </td>
             </tr>
           <% end %>
           <tr>
             <td>Posted</td>
-            <td><%= @invoice.post_date %></td>
+            <td><%= fmt.(@invoice.post_date) %></td>
           </tr>
           <tr>
             <td>Status</td>
             <td>
               <% if @invoice.paid %>
-                <span class="badge text-bg-success">paid</span>
+                <span class="badge text-bg-success">Paid</span>
               <% else %>
-                <span class="badge text-bg-warning">unpaid</span>
+                <span class="badge text-bg-warning">Unpaid</span>
               <% end %>
             </td>
           </tr>
@@ -102,7 +108,7 @@
   <% unless @invoice.note.blank? %>
     <div class="col-md-4">
       <div class="card mb-3 border-success-subtle card-success">
-        <div class="card-header">Notes:</div>
+        <div class="card-header">Notes</div>
         <div class="card-body">
           <%= @invoice.note %>
         </div>
@@ -112,22 +118,21 @@
 
 </div>
 
-<h3>Payments</h3>
+<h4 class="mt-2">Payments received</h4>
 <% if @invoice.payments.length == 0 %>
-  <div class="alert alert-danger">No payments received.</div>
+  <p class="text-body-secondary"><i class="fa fa-circle-info"></i> No payments received<%= " yet" unless @invoice.paid %>.</p>
 <% else %>
-  <table class="table table-striped table-sm table-bordered">
-    <tr>
+  <table class="table table-striped table-sm">
+    <thead><tr>
       <th>ID</th>
       <th>Date</th>
       <th>User / Affiliate</th>
       <th>Item</th>
-      <th>Transaction ID
-      </td>
+      <th>Transaction ID</th>
       <th>Method</th>
       <th>Memo</th>
       <th class="text-end">Amount</th>
-    </tr>
+    </tr></thead>
     <%= render partial: "admin/billing/payments/payment", collection: @invoice.payments %>
     <tr>
       <td class="text-end" colspan="7"><b>Total:</b></td>
@@ -138,110 +143,98 @@
 <% end %>
 
 <% h = {} %>
-<h3>Invoice Items</h3>
-<table class="table table-striped table-sm table-bordered">
-  <tr style="background-color: #eee;">
+<h4 class="mt-4">Invoice items <span class="small text-body-secondary fw-normal"><%= pluralize invoiced_items.size, "item" %></span></h4>
+<table class="table table-striped table-sm">
+  <thead><tr>
     <th>Date</th>
-    <th>Transaction ID</th>
-    <th>REF</th>
+    <th>For</th>
+    <th>Ref</th>
     <th>Item</th>
     <th>Description</th>
-    <th style="text-align: center">Qty</th>
+    <th class="text-center">Qty</th>
     <th>Memo</th>
-    <th style="text-align: right">Amount</th>
-  </tr>
-  <% invoiced_items.each do |pmt| %>
+    <th class="text-end">Amount</th>
+  </tr></thead>
+  <tbody>
+  <% invoiced_items.each_with_index do |pmt, i| %>
     <tr>
-      <%
-        if pmt.payable_type == "ShipmentItem"
-          si = pmt.payable
-      %>
-        <td><%= si.shipment.ship_date %></td>
-        <td><%= link_to si.shipment.to_s, admin_store_shipment_path(si.shipment) %></td>
-        <td><%= pmt.transaction_id %></td>
-        <td><%= si.order_item.item_number %></td>
+      <td class="text-nowrap"><%= fmt.(dates[i]) %></td>
+      <% if pmt.payable_type == "ShipmentItem" && (si = pmt.payable) %>
+        <td class="text-nowrap"><%= link_to si.shipment.to_s, admin_store_shipment_path(si.shipment) %>
+          <% unless si.shipment.status == "shipped" %> <%= shipment_status(si.shipment) %><% end %></td>
+        <td class="admin-mono small text-nowrap"><%= pmt.transaction_id %></td>
+        <td class="admin-mono small text-nowrap"><%= si.order_item.item_number %></td>
         <td><%= si.order_item.item_description %></td>
-        <td style="text-align: right"><%= si.quantity %></td>
+        <td class="text-center"><%= si.quantity %></td>
 
-      <% elsif pmt.payable_type == "Shipment"
-           shp = pmt.payable
-
+      <% elsif pmt.payable_type == "Shipment" && (shp = pmt.payable)
            if pmt.memo == "COGS"
              shp.items.each do |si|
-               if h[si.order_item.product_id].nil?
-                 h[si.order_item.product_id] = si.quantity
-               else
-                 h[si.order_item.product_id] += si.quantity
-               end
+               h[si.order_item.product_id] = h[si.order_item.product_id].to_i + si.quantity
              end
-           end
-      %>
-        <td><%= shp.ship_date || pmt.created_at.to_date %></td>
-        <td><%= link_to shp.to_s, admin_store_shipment_path(shp) %></td>
-        <td><%= pmt.transaction_id %></td>
-        <td>n/a</td>
-        <td>Ship to <%= shp.recipient_name %> (<%= shp.recipient_city %>, <%= shp.recipient_state %>)</td>
-        <td class="text-center"><%= pluralize(shp.items.sum(&:quantity), "item") %></td>
+           end %>
+        <td class="text-nowrap"><%= link_to shp.to_s, admin_store_shipment_path(shp) %>
+          <% unless shp.status == "shipped" %> <%= shipment_status(shp) %><% end %></td>
+        <td class="admin-mono small text-nowrap"><%= pmt.transaction_id %></td>
+        <td><span class="light">—</span></td>
+        <td>Ship to <%= shp.recipient_name %> <span class="text-body-secondary">(<%= [shp.recipient_city, shp.recipient_state].compact_blank.join(", ") %>)</span></td>
+        <td class="text-center"><%= shp.items.sum(&:quantity) %></td>
 
-      <% elsif pmt.payable_type == "Order" %>
-        <td><%= sysdate pmt.payable.submitted %></td>
-        <td><%= link_to pmt.payable.to_s, admin_store_order_path(pmt.payable) %></td>
-        <td><%= pmt.transaction_id %></td>
-        <td>n/a</td>
-        <td>Ship to <%= pmt.payable.shipping_name %> (<%= pmt.payable.shipping_city %>
-          , <%= pmt.payable.shipping_state %>)
-        </td>
-        <td class="text-center"><%= pluralize(pmt.payable.items.sum(&:quantity), "item") %></td>
+      <% elsif pmt.payable_type == "Order" && (ord = pmt.payable) %>
+        <td class="text-nowrap"><%= link_to ord.to_s, admin_store_order_path(ord) %></td>
+        <td class="admin-mono small text-nowrap"><%= pmt.transaction_id %></td>
+        <td><span class="light">—</span></td>
+        <td>Ship to <%= ord.shipping_name %> <span class="text-body-secondary">(<%= [ord.shipping_city, ord.shipping_state].compact_blank.join(", ") %>)</span></td>
+        <td class="text-center"><%= ord.items.sum(&:quantity) %></td>
 
       <% else %>
-        <td><%= sysdate pmt.created_at %></td>
-        <td><%= pmt.transaction_id %></td>
-        <td> -</td>
-        <td> -</td>
-        <td> -</td>
-        <td> -</td>
+        <td><span class="light"><%= pmt.payable_type %> <%= pmt.payable_id %></span></td>
+        <td class="admin-mono small text-nowrap"><%= pmt.transaction_id %></td>
+        <td><span class="light">—</span></td>
+        <td><span class="light">—</span></td>
+        <td></td>
       <% end %>
-      <td><%= pmt.memo.presence %></td>
-      <td class="text-end"><%= number_to_currency(pmt.amount * -1.0) %></td>
-      </td>
+      <td class="small"><%= pmt.memo.presence %></td>
+      <td class="text-end text-nowrap"><%= number_to_currency(pmt.amount * -1.0) %></td>
+    </tr>
   <% end %>
+  </tbody>
   <tfoot>
   <tr>
-    <td class="text-end" colspan="7"><b>Total:</b></td>
-    <td class="text-end"><b><%= number_to_currency(invoiced_items.sum(&:amount) * -1.0) %></b></td>
+    <td class="text-end" colspan="7"><b>Total</b></td>
+    <td class="text-end text-nowrap"><b><%= number_to_currency(invoiced_items.sum(&:amount) * -1.0) %></b></td>
   </tr>
   </tfoot>
 </table>
 
-<pre><%= h %></pre>
 <%
   if h.keys.length > 0
     total = 0.0
 %>
-  <h3>Item Sale Summary</h3>
-  <table class="table table-striped table-sm table-bordered">
-    <tr style="background-color: #eee;">
+  <h4 class="mt-4">Item sale summary</h4>
+  <table class="table table-striped table-sm">
+    <tr>
       <th>Item</th>
       <th>Description</th>
-      <th style="text-align: right">Unit Price</th>
-      <th style="text-align: center">Qty</th>
-      <th style="text-align: right">Extended Price</th>
+      <th class="text-end">Unit Price</th>
+      <th class="text-center">Qty</th>
+      <th class="text-end">Extended Price</th>
     </tr>
     <%
       Product.where(id: h.keys).each do |p|
         total += p.reseller_price * h[p.id]
     %>
       <tr>
-        <td><%= link_to p.item_number, admin_store_product_path(p) %></td>
+        <td class="admin-mono small text-nowrap"><%= link_to p.item_number, admin_store_product_path(p) %></td>
         <td><%= p.title %></td>
-        <td style="text-align: right"><%= number_to_currency(p.reseller_price) %></td>
-        <td style="text-align: center"><%= h[p.id] %></td>
-        <td style="text-align: right"><%= number_to_currency(p.reseller_price * h[p.id]) %></td>
+        <td class="text-end"><%= number_to_currency(p.reseller_price) %></td>
+        <td class="text-center"><%= h[p.id] %></td>
+        <td class="text-end"><%= number_to_currency(p.reseller_price * h[p.id]) %></td>
       </tr>
     <% end %>
     <tr>
-      <td colspan="4" style="text-align: right"><b>Total:</b></td>
-      <td style="text-align: right"><b><%= number_to_currency(total) %></b></td>
+      <td colspan="4" class="text-end"><b>Total:</b></td>
+      <td class="text-end"><b><%= number_to_currency(total) %></b></td>
     </tr>
   </table>
 <% end %>
@@ -250,7 +243,7 @@
 
   <div class="col-md-8 col-sm-12">
     <div class="card mb-3 border-warning-subtle card-warning">
-      <div class="card-header"><i class="fa fa-clock-o"></i> History:</div>
+      <div class="card-header"><i class="fa fa-clock"></i> History</div>
       <div class="card-body">
 
         <table class="table table-sm table-striped">
@@ -261,6 +254,9 @@
             <th>Event</th>
             <th>Data 1</th>
           </tr>
+          <% if @invoice.logs.empty? %>
+            <tr><td colspan="5" class="text-body-secondary">No history recorded.</td></tr>
+          <% end %>
           <% @invoice.logs.each do |log| %>
             <tr>
               <td><%= systime_short log.timestamp %></td>
@@ -284,13 +280,13 @@
 
   <div class="col-md-4 col-sm-12">
     <div class="card mb-3 border-warning-subtle card-warning">
-      <div class="card-header">Email invoice:</div>
+      <div class="card-header"><i class="fa fa-envelope"></i> Email invoice</div>
       <div class="card-body">
         <form action='<%= admin_billing_invoices_email_batch_path %>' method="POST">
           <input name="authenticity_token" value="<%= form_authenticity_token %>" type="hidden">
           <input type="hidden" name="invoice_id[]" value="<%= @invoice.id %>"/>
-          <input class="form-control" type="email" name="email_address" placeholder="email address"/><br>
-          <button class="btn btn-sm btn-success">Send Invoice</button>
+          <input class="form-control mb-2" type="email" name="email_address" placeholder="name@example.com" required/>
+          <button class="btn btn-sm btn-outline-primary"><i class="fa fa-paper-plane"></i> Send invoice</button>
         </form>
       </div>
     </div>
@@ -311,7 +307,7 @@
 
 
 <% content_for :breadcrumbs do %>
-  <li><a href="#">eCommerce</a></li>
+  <li><a href="#">Billing</a></li>
   <li><%= link_to "Invoices", admin_billing_invoices_path(paid: 0) %></li>
   <li class="active">Invoice #<%= @invoice.id %></li>
 <% end %>
