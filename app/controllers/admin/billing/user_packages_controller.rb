@@ -3,7 +3,7 @@ class Admin::Billing::UserPackagesController < Admin::BaseController
   def index
     authorize UserPackage.new
     @user_packages = UserPackage.joins(:package)
-                         .where("bill_packages.domain_id = #{cookies[:domain_id]}")
+                         .where(bill_packages: { domain_id: cookies[:domain_id] })
                          .where(recurr_status: 'A')
                          .includes(:package, :user)
                          .order(:recurr_date)
@@ -15,7 +15,7 @@ class Admin::Billing::UserPackagesController < Admin::BaseController
   end
 
   def new
-    @user_package = authorize UserPackage.new
+    @user_package = authorize UserPackage.new(recurr_status: "A", bill_attempts: 0)
     render 'edit'
   end
 

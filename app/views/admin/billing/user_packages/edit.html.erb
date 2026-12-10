@@ -1,68 +1,111 @@
-<h2>[<%= @user_package.id %>] <%= @user_package.user %></h2>
-<hr>
+<% up = @user_package %>
+<h2>
+  <i class="fa fa-sync-alt"></i>
+  <% if up.persisted? %>
+    Subscription <%= up.id %><% if up.user %> · <%= up.user %><% end %>
+  <% else %>
+    New subscription
+  <% end %>
+</h2>
+<hr/>
 
+<%= simple_form_for [:admin, :billing, up], admin_layout: :vertical, html: { class: "admin-edit" } do |f| %>
+  <%= render 'admin/shared/error_messages', object: f.object %>
 
-<%= render 'admin/shared/error_messages', object: @user_package %>
-
-<%= simple_form_for [:admin, :billing, @user_package] do |f| %>
-
-  <div class="row">
-    <div class="col-md-6">
-      <%= f.association :user %>
-      <%= f.association :package %>
-      <%= f.input :amount %>
-      <%= f.input :rate %>
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header">Subscription</div>
+        <div class="card-body row g-3">
+          <%= f.association :user, collection: User.order(:name), wrapper_html: { class: "col-12 mb-0" } %>
+          <%= f.association :package, wrapper_html: { class: "col-12 mb-0" } %>
+          <%= f.input :recurr_status, label: "Status",
+                      collection: [["Active", "A"], ["Cancelled at next renewal", "D"], ["P", "P"], ["I", "I"]],
+                      include_blank: false, wrapper_html: { class: "col-sm-6 mb-0" } %>
+          <%= f.input :recurr_date, label: "Next renewal", as: :date, html5: true, wrapper_html: { class: "col-sm-6 mb-0" } %>
+        </div>
+      </div>
     </div>
-    <div class="col-md-6">
-      <%= f.input :recurr_date, as: :datepicker %>
-      <%= f.input :recurr_status, collection: ['A', 'P', 'D', 'I'] %>
-      <%= f.input :bill_attempts %>
+
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header">Billing</div>
+        <div class="card-body row g-3">
+          <% [[:amount, "Amount"], [:rate, "Rate"]].each do |attr, label| %>
+            <%= f.input attr, label: label, wrapper_html: { class: "col-sm-6 mb-0" } do %>
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <% value = f.object.public_send(attr) %>
+                <%= f.number_field attr, step: "0.01", min: 0, value: (format("%.2f", value) if value),
+                                   class: "form-control text-end#{' is-invalid' if f.object.errors[attr].any?}" %>
+              </div>
+            <% end %>
+          <% end %>
+          <%= f.input :bill_attempts, label: "Failed billing attempts", input_html: { min: 0 },
+                      wrapper_html: { class: "col-sm-6 mb-0" } %>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="row">
-    <div class="col-md-12">
-      <table class="table table-sm table-striped">
-        <tr>
-          <th>Code</th>
-          <th>Service</th>
-          <th>Included</th>
-          <th>Used</th>
-          <th>Rate</th>
-        </tr>
-
-        <%= f.fields_for :services do |sf| %>
-          <% svc = @user_package.services[sf.index] %>
-          <tr>
-            <td><%= svc.service_type.code %></td>
-            <td><%= svc.service_type.name %></td>
-            <td><%= sf.input_field :quantity %></td>
-            <td><%= sf.input_field :used %></td>
-            <td><%= sf.input_field :rate %> / <%= svc.service_type.bill_frequency %></td>
-          </tr>
-        <% end %>
-      </table>
-
-      <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+  <% if up.persisted? %>
+    <div class="card mb-4">
+      <div class="card-header">Services</div>
+      <% if up.services.any? %>
+        <table class="table table-sm table-striped mb-0">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Service</th>
+              <th style="width: 8rem;">Included</th>
+              <th style="width: 8rem;">Used</th>
+              <th style="width: 14rem;">Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <%= f.fields_for :services do |sf| %>
+              <% svc = sf.object %>
+              <tr>
+                <td class="admin-mono"><%= svc.service_type.code %></td>
+                <td><%= svc.service_type.name %></td>
+                <td><%= sf.number_field :quantity, class: "form-control form-control-sm text-end" %></td>
+                <td><%= sf.number_field :used, class: "form-control form-control-sm text-end" %></td>
+                <td>
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text">$</span>
+                    <%= sf.number_field :rate, step: "0.01", class: "form-control text-end" %>
+                    <span class="input-group-text">/ <%= svc.service_type.bill_frequency %></span>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <div class="card-body light">No services on this subscription.</div>
+      <% end %>
     </div>
+  <% end %>
+
+  <div class="d-flex gap-2">
+    <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", (up.persisted? ? admin_billing_user_package_path(up) : admin_billing_user_packages_path),
+                class: "btn btn-outline-secondary" %>
   </div>
 <% end %>
 
 
-
-<% content_for :title do %>
-  User Subscription #<%= @user_package.id %>
-<% end %>
-
+<% content_for :title, up.persisted? ? "Subscription #{up.id}" : "New subscription" %>
 
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">Billing</a></li>
   <li><%= link_to "User Subscriptions", admin_billing_user_packages_path %></li>
-  <% if @user_package.persisted? %>
-    <li><%= link_to "User Subscription ##{@user_package.id}", admin_billing_user_package_path(@user_package) %></li>
-    <li class="active">edit</li>
+  <% if up.persisted? %>
+    <li><%= link_to "Subscription #{up.id}", admin_billing_user_package_path(up) %></li>
+    <li class="active">Edit</li>
   <% else %>
-    <li>new</li>
+    <li class="active">New</li>
   <% end %>
 <% end %>
