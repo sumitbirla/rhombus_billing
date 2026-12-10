@@ -11,7 +11,7 @@ class Admin::Billing::PackagesController < Admin::BaseController
   end
 
   def new
-    @package = authorize Package.new(name: 'New Package', sort: 9, trial_days: 0)
+    @package = authorize Package.new(domain_id: cookies[:domain_id], sort: 9, trial_days: 0, bill_frequency: 30, active: true)
     render 'edit'
   end
 
@@ -60,7 +60,8 @@ class Admin::Billing::PackagesController < Admin::BaseController
   private
 
   def package_params
-    params.require(:package).permit!
+    params.require(:package).permit(:domain_id, :name, :group, :price, :bill_frequency, :trial_days, :active, :hidden,
+                                    :sort, :image_path, :description)
   end
 
 end

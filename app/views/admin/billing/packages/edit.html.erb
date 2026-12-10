@@ -1,45 +1,97 @@
-<h2><%= @package.name %></h2>
+<% pkg = @package %>
+<h2><i class="fa fa-box"></i> <%= pkg.persisted? ? "Edit package #{pkg.name_was}" : "New package" %></h2>
 
-
-<% unless @package.id.nil? %>
+<% if pkg.persisted? %>
   <ul class="nav nav-tabs mb-3">
     <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Summary</a></li>
-    <li class="nav-item"><%= link_to "Details", details_admin_billing_package_path(@package), class: "nav-link" %></li>
+    <li class="nav-item"><%= link_to "Details", details_admin_billing_package_path(pkg), class: "nav-link" %></li>
   </ul>
+<% else %>
+  <hr/>
 <% end %>
 
-<%= simple_form_for [:admin, :billing, @package] do |f| %>
-
+<%= simple_form_for [:admin, :billing, pkg], admin_layout: :vertical, html: { class: "admin-edit" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <%= f.association :domain %>
-  <%= f.input :name %>
-  <%= f.input :group %>
-  <%= f.input :price %>
-  <%= f.input :bill_frequency, input_html: {placeholder: '30 days'} %>
-  <%= f.input :trial_days %>
-  <%= f.input :active %>
-  <%= f.input :hidden %>
-  <%= f.input :sort %>
-  <%= ckfinder_input(@package, "image_path") %>
-  <%= ckeditor_input(@package, "description") %>
+  <div class="row g-4 mb-4">
+    <div class="col-xl-6">
+      <div class="card mb-4">
+        <div class="card-header">Package</div>
+        <div class="card-body row g-3">
+          <%= f.input :name, input_html: { placeholder: "e.g. Pro plan" }, wrapper_html: { class: "col-12 mb-0" } %>
+          <%= f.association :domain, wrapper_html: { class: "col-sm-8 mb-0" } %>
+          <%= f.input :sort, label: "Sort order", wrapper_html: { class: "col-sm-4 mb-0" } do %>
+            <%= f.number_field :sort, class: "form-control" %>
+          <% end %>
+          <%= f.input :group, wrapper_html: { class: "col-12 mb-0" } %>
+          <div class="col-12 d-flex flex-wrap gap-4">
+            <div class="form-check mb-0">
+              <%= f.check_box :active, class: "form-check-input" %>
+              <%= f.label :active, "Active", class: "form-check-label" %>
+            </div>
+            <div class="form-check mb-0">
+              <%= f.check_box :hidden, class: "form-check-input" %>
+              <%= f.label :hidden, "Hidden", class: "form-check-label" %>
+            </div>
+          </div>
+        </div>
+      </div>
 
-  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+      <div class="card">
+        <div class="card-header">Billing</div>
+        <div class="card-body row g-3">
+          <%= f.input :price, wrapper_html: { class: "col-sm-4 mb-0" } do %>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <%= f.number_field :price, step: "0.01", min: 0, required: true,
+                                 value: (format("%.2f", pkg.price) if pkg.price),
+                                 class: "form-control text-end#{' is-invalid' if pkg.errors[:price].any?}" %>
+            </div>
+          <% end %>
+          <%= f.input :bill_frequency, label: "Bill every", wrapper_html: { class: "col-sm-4 mb-0" } do %>
+            <div class="input-group">
+              <%= f.number_field :bill_frequency, min: 1, required: true,
+                                 class: "form-control text-end#{' is-invalid' if pkg.errors[:bill_frequency].any?}" %>
+              <span class="input-group-text">days</span>
+            </div>
+          <% end %>
+          <%= f.input :trial_days, label: "Free trial", wrapper_html: { class: "col-sm-4 mb-0" } do %>
+            <div class="input-group">
+              <%= f.number_field :trial_days, min: 0, class: "form-control text-end" %>
+              <span class="input-group-text">days</span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
 
+    <div class="col-xl-6">
+      <div class="card">
+        <div class="card-header">Presentation</div>
+        <div class="card-body">
+          <%= ckfinder_input(pkg, "image_path", label: "Image", layout: :vertical) %>
+          <%= ckeditor_input(pkg, "description", layout: :vertical, class: "mb-0") %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-3">
+    <%= button_tag "Save package", class: "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Saving…"} %>
+    <%= link_to "Cancel", (pkg.persisted? ? admin_billing_package_path(pkg) : admin_billing_packages_path), class: "btn btn-link text-body-secondary" %>
+  </div>
 <% end %>
 
 
-
-<% content_for :title, @package.name %>
-
+<% content_for :title, pkg.persisted? ? "Package #{pkg.name_was}" : "New package" %>
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">Billing</a></li>
   <li><%= link_to "Packages", admin_billing_packages_path %></li>
-  <% unless @package.id.nil? %>
-    <li><%= link_to @package.name, admin_billing_package_path(@package) %></li>
-    <li class="active">edit</li>
+  <% if pkg.persisted? %>
+    <li><%= link_to pkg.name_was, admin_billing_package_path(pkg) %></li>
+    <li class="active">Edit</li>
   <% else %>
-    <li class="active">edit</li>
+    <li class="active">New</li>
   <% end %>
 <% end %>
