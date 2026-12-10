@@ -12,10 +12,10 @@
       <span class="badge text-bg-danger">closed</span>
     <% end %>
   </td>
-  <td class="text-end">
-    <%= link_to "print", print_admin_billing_credit_memo_path(credit_memo), target: '_new' %> &nbsp;
-    <%= link_to "edit", edit_admin_billing_credit_memo_path(credit_memo) %> &nbsp;
-    <%= link_to "delete",
+  <td class="actions text-end">
+    <%= link_to "print", print_admin_billing_credit_memo_path(credit_memo), target: '_new' %> 
+    <%= row_icon_link :edit, edit_admin_billing_credit_memo_path(credit_memo) %>
+    <%= row_icon_link :delete,
                 {action: "destroy", id: credit_memo.id},
                 method: :delete,
                 data: {confirm: "Are you sure?"} %>

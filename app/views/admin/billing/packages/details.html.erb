@@ -38,9 +38,9 @@
         <% end %>
       </td>
       <td><%= tick pd.hidden %></td>
-      <td>
-        <%= link_to "edit", edit_admin_billing_package_detail_path(pd) %> &nbsp;
-        <%= link_to "delete",
+      <td class="actions">
+        <%= row_icon_link :edit, edit_admin_billing_package_detail_path(pd) %>
+        <%= row_icon_link :delete,
                     {action: "destroy", controller: 'package_details', id: pd.id},
                     method: :delete,
                     data: {confirm: "Are you sure?"} %>

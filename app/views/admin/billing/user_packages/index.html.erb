@@ -24,9 +24,9 @@
       <td class="text-center"><%= sysdate up.recurr_date %></td>
       <td class="text-center"><%= up.bill_attempts %></td>
       <td class="text-center"><%= up.recurr_status %></td>
-      <td class="text-end">
-        <%= link_to "edit", edit_admin_billing_user_package_path(up) %> &nbsp;
-        <%= link_to "delete",
+      <td class="actions text-end">
+        <%= row_icon_link :edit, edit_admin_billing_user_package_path(up) %>
+        <%= row_icon_link :delete,
                     {action: "destroy", id: up.id},
                     method: :delete,
                     data: {confirm: "Are you sure?"} %>

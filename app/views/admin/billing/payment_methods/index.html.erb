@@ -59,7 +59,7 @@
           <% end %>
         </td>
         <td class="actions">
-          <%= link_to "delete",
+          <%= row_icon_link :delete,
                       {action: "destroy", id: pm.id},
                       method: :delete,
                       data: {confirm: "Delete #{pm.cardholder_name}'s #{pm.card_brand.to_s.titlecase} card ending #{pm.card_display.to_s.delete_prefix("x-")}?"} %>

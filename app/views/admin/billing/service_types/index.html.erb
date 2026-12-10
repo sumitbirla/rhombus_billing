@@ -20,9 +20,9 @@
       <td><%= svc.quantity_type %>
       <td><%= svc.bill_frequency %>
       <td><%= raw tick(svc.add_on) %>
-      <td>
-        <%= link_to "edit", edit_admin_billing_service_type_path(svc) %> &nbsp;
-        <%= link_to "delete",
+      <td class="actions">
+        <%= row_icon_link :edit, edit_admin_billing_service_type_path(svc) %>
+        <%= row_icon_link :delete,
                     {action: "destroy", id: svc.id},
                     method: :delete,
                     data: {confirm: "Are you sure?"} %>

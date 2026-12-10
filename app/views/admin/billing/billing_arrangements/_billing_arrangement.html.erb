@@ -24,8 +24,8 @@
     <%= link_to admin_billing_billing_arrangement_path(ba), class: "admin-row-icon", title: "View", aria: { label: "View" } do %>
       <i class="fa-solid fa-eye" aria-hidden="true"></i>
     <% end %>
-    <%= link_to "edit", edit_admin_billing_billing_arrangement_path(ba) %>
-    <%= link_to "delete",
+    <%= row_icon_link :edit, edit_admin_billing_billing_arrangement_path(ba) %>
+    <%= row_icon_link :delete,
                 {action: "destroy", id: ba.id},
                 method: :delete,
                 data: {confirm: "Delete the billing arrangement between #{ba.affiliate.name} and #{ba.seller.name}?\n\nThis also resets #{ba.seller.name}'s prices for #{ba.affiliate.name}'s products to the standard reseller price."} %>

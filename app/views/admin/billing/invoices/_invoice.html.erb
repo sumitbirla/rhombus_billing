@@ -15,9 +15,9 @@
       <span class="badge text-bg-warning">unpaid</span>
     <% end %>
   </td>
-  <td class="text-end">
-    <%= link_to "edit", edit_admin_billing_invoice_path(invoice) %> &nbsp;
-    <%= link_to "delete",
+  <td class="actions text-end">
+    <%= row_icon_link :edit, edit_admin_billing_invoice_path(invoice) %>
+    <%= row_icon_link :delete,
                 {controller: 'admin/billing/invoices', action: "destroy", id: invoice.id},
                 method: :delete,
                 data: {confirm: "Are you sure?"} %>
