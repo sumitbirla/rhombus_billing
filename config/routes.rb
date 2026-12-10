@@ -34,7 +34,7 @@ Rails.application.routes.draw do
       
 			resources :billing_arrangements do 
 				member do
-					get 'update_prices'
+					post 'update_prices'
 				end
 			end
       resources :cc_transactions

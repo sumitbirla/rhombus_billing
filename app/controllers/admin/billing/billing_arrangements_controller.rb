@@ -54,7 +54,7 @@ class Admin::Billing::BillingArrangementsController < Admin::BaseController
   end
 
   def update_prices
-    @billing_arrangement = BillingArrangement.find(params[:id])
+    @billing_arrangement = authorize BillingArrangement.find(params[:id]), :update?
 
     ap_list = AffiliateProduct.joins(:product)
                   .where(affiliate_id: @billing_arrangement.seller_id)
@@ -66,7 +66,7 @@ class Admin::Billing::BillingArrangementsController < Admin::BaseController
       count = ap_list.update_all("store_affiliate_products.price = store_products.reseller_price")
     end
 
-    flash[:info] = "Pricing updated."
+    flash[:info] = "Updated #{helpers.pluralize(count, 'price')}."
     redirect_to action: :show, id: @billing_arrangement.id
   end
 
