@@ -6,7 +6,7 @@ class Admin::Billing::CreditMemosController < Admin::BaseController
   end
 
   def new
-    @credit_memo = authorize CreditMemo.new
+    @credit_memo = authorize CreditMemo.new(used: 0)
     render 'edit'
   end
 
@@ -54,7 +54,7 @@ class Admin::Billing::CreditMemosController < Admin::BaseController
   private
 
   def credit_memo_params
-    params.require(:credit_memo).permit!
+    params.require(:credit_memo).permit(:user_id, :affiliate_id, :description, :amount, :used)
   end
 
 end

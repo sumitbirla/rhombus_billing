@@ -1,30 +1,73 @@
-<h2>
-  Credit Memo
-</h2>
+<% cm = @credit_memo %>
+<% retailers = Cache.affiliate_list('retailers') %>
+<h2><i class="fa fa-hand-holding-usd"></i> <%= cm.persisted? ? "Edit credit memo ##{cm.id}" : "New credit memo" %></h2>
 <hr/>
 
-<%= simple_form_for [:admin, :billing, @credit_memo] do |f| %>
-
+<%= simple_form_for [:admin, :billing, cm], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <%= f.input :user_id %>
-  <%= f.input :affiliate_id, collection: Cache.affiliate_list('retailers') %>
-  <%= f.input :description %>
-  <%= f.input :amount %>
-  <%= f.input :used %>
+  <div class="card mb-4">
+    <div class="card-header">Issued to <span class="small text-body-secondary fw-normal">— a user, an affiliate, or both</span></div>
+    <div class="card-body row g-3">
+      <%= f.input :user_id, label: "User ID", wrapper_html: { class: "col-sm-6 mb-0" } do %>
+        <%= f.number_field :user_id, min: 1, class: "form-control#{' is-invalid' if cm.errors[:user_id].any?}" %>
+        <% if cm.user %>
+          <div class="form-text"><%= link_to cm.user, admin_system_user_path(cm.user), target: "_blank" %></div>
+        <% elsif cm.user_id.present? %>
+          <div class="form-text text-danger">No user with ID <%= cm.user_id %></div>
+        <% end %>
+      <% end %>
+      <% if retailers.any? %>
+        <%= f.input :affiliate_id, label: "Affiliate", collection: retailers, wrapper_html: { class: "col-sm-6 mb-0" } %>
+      <% else %>
+        <%= f.input :affiliate_id, label: "Affiliate ID", wrapper_html: { class: "col-sm-6 mb-0" } do %>
+          <%= f.number_field :affiliate_id, min: 1, class: "form-control#{' is-invalid' if cm.errors[:affiliate_id].any?}" %>
+          <% if cm.affiliate %>
+            <div class="form-text"><%= cm.affiliate.name %></div>
+          <% elsif cm.affiliate_id.present? %>
+            <div class="form-text text-danger">No affiliate with ID <%= cm.affiliate_id %></div>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
 
-  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+  <div class="card mb-4">
+    <div class="card-header">Credit</div>
+    <div class="card-body row g-3">
+      <%= f.input :description, input_html: { placeholder: "e.g. Refund for damaged item on order 12345" }, wrapper_html: { class: "col-12 mb-0" } %>
+      <% [[:amount, "Amount"], [:used, "Used so far"]].each do |attr, label| %>
+        <%= f.input attr, label: label, required: true, wrapper_html: { class: "col-sm-6 mb-0" } do %>
+          <div class="input-group">
+            <span class="input-group-text">$</span>
+            <%= f.number_field attr, step: "0.01", min: 0, required: true,
+                               value: (format("%.2f", cm.send(attr)) unless cm.send(attr).nil?),
+                               class: "form-control text-end#{' is-invalid' if cm.errors[attr].any?}" %>
+          </div>
+        <% end %>
+      <% end %>
+      <% if cm.amount.to_f > 0 %>
+        <div class="col-12 form-text mt-2">
+          <%= number_to_currency(cm.amount.to_f - cm.used.to_f) %> remaining
+        </div>
+      <% end %>
+    </div>
+  </div>
 
+  <div class="d-flex align-items-center gap-3">
+    <%= button_tag "Save credit memo", class: "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Saving…"} %>
+    <%= link_to "Cancel", admin_billing_credit_memos_path, class: "btn btn-link text-body-secondary" %>
+    <% if cm.persisted? %>
+      <span class="ms-auto small text-body-secondary">Issued <%= systime cm.created_at %></span>
+    <% end %>
+  </div>
 <% end %>
 
 
-<% content_for :title do %>
-  Credit Memo
-<% end %>
-
+<% content_for :title, cm.persisted? ? "Credit memo ##{cm.id}" : "New credit memo" %>
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">Billing</a></li>
-  <li><%= link_to "Credit Memos", admin_billing_credit_memos_path %></li>
-  <li class="active">Credit Memo</li>
+  <li><%= link_to "Credit memos", admin_billing_credit_memos_path %></li>
+  <li class="active"><%= cm.persisted? ? "##{cm.id}" : "New" %></li>
 <% end %>
