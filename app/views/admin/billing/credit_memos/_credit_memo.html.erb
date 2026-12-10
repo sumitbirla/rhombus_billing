@@ -16,7 +16,7 @@
     <%= link_to "print", print_admin_billing_credit_memo_path(credit_memo), target: '_new' %> 
     <%= row_icon_link :edit, edit_admin_billing_credit_memo_path(credit_memo) %>
     <%= row_icon_link :delete,
-                {action: "destroy", id: credit_memo.id},
+                admin_billing_credit_memo_path(credit_memo),
                 method: :delete,
                 data: {confirm: "Are you sure?"} %>
   </td>
