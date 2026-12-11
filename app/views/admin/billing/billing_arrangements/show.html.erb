@@ -135,10 +135,6 @@
 
 <% content_for :title, "Billing arrangement #{ba.affiliate.name} → #{ba.seller.name}" %>
 
-<% content_for :menu do
-  render "admin/shared/billing_menu"
-end %>
-
 <% content_for :breadcrumbs do %>
   <li><a href="#">Billing</a></li>
   <li><%= link_to "Billing Arrangements", admin_billing_billing_arrangements_path %></li>
