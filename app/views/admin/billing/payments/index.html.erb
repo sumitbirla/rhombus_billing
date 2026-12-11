@@ -28,7 +28,7 @@
    scope = scope.where(created_at: @start_date.beginning_of_day..) if @start_date
    scope = scope.where(created_at: ...@end_date.next_day.beginning_of_day) if @end_date %>
 <div class="d-flex align-items-end mb-3 border-bottom">
-  <ul class="nav nav-tabs border-bottom-0">
+  <ul class="nav nav-tabs border-bottom-0 mb-0">
     <li class="nav-item">
       <a class="nav-link <%= "active" if params[:type] == "credit" %>" href="<%= admin_billing_payments_path(filter.merge(type: :credit)) %>"><%= tab_count("Credit", scope.where("amount > 0.0").count) %></a>
     </li>
